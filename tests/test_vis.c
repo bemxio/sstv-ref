@@ -21,7 +21,7 @@ void test_mode(int mode_id) {
 }
 
 int main() {
-    printf("Testing VIS header generation for Martin and Scottie modes...\n");
+    printf("Testing VIS header generation for all supported modes...\n");
     printf("--- Martin ---\n");
     test_mode(44); // M1
     test_mode(40); // M2
@@ -32,6 +32,11 @@ int main() {
     test_mode(56); // S2
     test_mode(52); // S3
     test_mode(48); // S4
+    printf("--- Robot ---\n");
+    test_mode(0);  // R12
+    test_mode(4);  // R24
+    test_mode(8);  // R36
+    test_mode(12); // R72
     printf("VIS header generation tests PASSED\n");
     return 0;
 }

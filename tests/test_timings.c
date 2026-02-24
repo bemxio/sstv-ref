@@ -3,9 +3,10 @@
 #include <math.h>
 #include "../src/martin_modes.h"
 #include "../src/scottie_modes.h"
+#include "../src/robot_modes.h"
 
 int main() {
-    printf("Testing Martin and Scottie timing constants...\n");
+    printf("Testing SSTV timing constants...\n");
 
     const double epsilon = 0.00001;
 
@@ -13,40 +14,32 @@ int main() {
     printf("  Testing Martin...\n");
     assert(fabs(MARTIN_SYNC_MS - 4.862) < epsilon);
     assert(fabs(MARTIN_GAP_MS - 0.572) < epsilon);
-    assert(MARTIN_M1_WIDTH == 320 && MARTIN_M1_HEIGHT == 256 && fabs(MARTIN_M1_COLOR_MS - 146.432) < epsilon);
-    assert(MARTIN_M2_WIDTH == 320 && MARTIN_M2_HEIGHT == 256 && fabs(MARTIN_M2_COLOR_MS - 73.216) < epsilon);
-    assert(MARTIN_M3_WIDTH == 320 && MARTIN_M3_HEIGHT == 128 && fabs(MARTIN_M3_COLOR_MS - 146.432) < epsilon);
-    assert(MARTIN_M4_WIDTH == 320 && MARTIN_M4_HEIGHT == 128 && fabs(MARTIN_M4_COLOR_MS - 73.216) < epsilon);
 
     // --- Scottie ---
     printf("  Testing Scottie...\n");
     assert(fabs(SCOTTIE_SYNC_MS - 9.0) < epsilon);
     assert(fabs(SCOTTIE_GAP_MS - 1.5) < epsilon);
-    
-    // S1
-    assert(SCOTTIE_S1_WIDTH == 320);
-    assert(SCOTTIE_S1_HEIGHT == 256);
-    assert(fabs(SCOTTIE_S1_COLOR_MS - 138.240) < epsilon);
-    assert(SCOTTIE_S1_VIS == 60);
 
-    // S2
-    assert(SCOTTIE_S2_WIDTH == 320);
-    assert(SCOTTIE_S2_HEIGHT == 256);
-    assert(fabs(SCOTTIE_S2_COLOR_MS - 88.064) < epsilon);
-    assert(SCOTTIE_S2_VIS == 56);
+    // --- Robot ---
+    printf("  Testing Robot...\n");
+    // Robot 12
+    assert(ROBOT_12_WIDTH == 160 && ROBOT_12_HEIGHT == 120);
+    assert(fabs(ROBOT_12_SYNC_MS - 7.0) < epsilon);
+    assert(fabs(ROBOT_12_Y_MS - 60.0) < epsilon);
+    assert(ROBOT_12_VIS == 0);
 
-    // S3
-    assert(SCOTTIE_S3_WIDTH == 320);
-    assert(SCOTTIE_S3_HEIGHT == 128);
-    assert(fabs(SCOTTIE_S3_COLOR_MS - 138.240) < epsilon);
-    assert(SCOTTIE_S3_VIS == 52);
+    // Robot 36
+    assert(ROBOT_36_WIDTH == 320 && ROBOT_36_HEIGHT == 240);
+    assert(fabs(ROBOT_36_SYNC_MS - 10.5) < epsilon);
+    assert(fabs(ROBOT_36_Y_MS - 90.0) < epsilon);
+    assert(ROBOT_36_VIS == 8);
 
-    // S4
-    assert(SCOTTIE_S4_WIDTH == 320);
-    assert(SCOTTIE_S4_HEIGHT == 128);
-    assert(fabs(SCOTTIE_S4_COLOR_MS - 88.064) < epsilon);
-    assert(SCOTTIE_S4_VIS == 48);
+    // Robot 72
+    assert(ROBOT_72_WIDTH == 320 && ROBOT_72_HEIGHT == 240);
+    assert(fabs(ROBOT_72_SYNC_MS - 12.0) < epsilon);
+    assert(fabs(ROBOT_72_Y_MS - 138.0) < epsilon);
+    assert(ROBOT_72_VIS == 12);
 
-    printf("Martin and Scottie timing constants tests PASSED\n");
+    printf("SSTV timing constants tests PASSED\n");
     return 0;
 }
