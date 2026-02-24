@@ -25,12 +25,13 @@ Encode an image:
 Supported modes for `--mode`: 
 - **Martin:** `m1`, `m2`, `m3`, `m4`
 - **Scottie:** `s1`, `s2`, `s3`, `s4`
+- **Robot:** `r12`, `r24`, `r36`, `r72`
 
 ## Modes supported
 
 - **Martin:** M1, M2, M3, M4 (Implemented)
 - **Scottie:** S1, S2, S3, S4 (Implemented), DX (Planned)
-- **Robot:** 24, 36, and 72 (Planned)
+- **Robot:** 12, 24, 36, 72 (Implemented)
 - **PD Modes:** Various (Planned)
 
 Full list of modes and their status can be found in [docs/supported.md](docs/supported.md).

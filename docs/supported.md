@@ -22,10 +22,10 @@ This project focuses on providing high-quality support for the most common SSTV 
 ## Robot Modes (Color)
 | Mode | Resolution | Color Info | VIS Code | Subsampling | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Robot Color 12 | 160 x 120 | YCrCb | 0 | 4:2:0 | Planned |
-| Robot Color 24 | 160 x 120 | YCrCb | 4 | 4:2:2 | Planned |
-| Robot Color 36 | 320 x 240 | YCrCb | 8 | 4:2:0 | Planned |
-| Robot Color 72 | 320 x 240 | YCrCb | 12 | 4:2:2 | Planned |
+| Robot Color 12 | 160 x 120 | YCrCb | 0 | 4:2:0 | Implemented |
+| Robot Color 24 | 160 x 120 | YCrCb | 4 | 4:2:2 | Implemented |
+| Robot Color 36 | 320 x 240 | YCrCb | 8 | 4:2:0 | Implemented |
+| Robot Color 72 | 320 x 240 | YCrCb | 12 | 4:2:2 | Implemented |
 
 ## Robot Modes (Black & White)
 | Mode | Resolution | VIS Code (G) | Status |
