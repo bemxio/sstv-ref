@@ -6,7 +6,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Project Setup and Build System' (Protocol in workflow.md) df23165
 
 ## Phase 2: Core SSTV Encoding Logic (Martin M1)
-- [ ] Task: Write Tests for Martin M1 timing constants
+- [x] Task: Write Tests for Martin M1 timing constants 8f832cd
 - [ ] Task: Implement Martin M1 timing constants in C
 - [ ] Task: Write Tests for Waveform generation (Sine wave)
 - [ ] Task: Implement Waveform generation
