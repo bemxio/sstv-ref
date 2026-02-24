@@ -20,7 +20,7 @@ TEST_WAV_OBJS = $(TEST_WAV_SRCS:.c=.o)
 TEST_VIS_OBJS = $(TEST_VIS_SRCS:.c=.o)
 
 # Test configuration
-MODES = m1 m2 m3 m4
+MODES = m1 m2 m3 m4 s1 s2 s3 s4
 TEST_OUTPUT_DIR = tests/output
 SSTV_DECODER = /usr/local/bin/sstv
 
@@ -55,12 +55,12 @@ generate-tests: $(TARGET)
 	@mkdir -p $(TEST_OUTPUT_DIR)
 	@for mode in $(MODES); do \
 		case $$mode in \
-			m1|m2) img="test_320x256.ppm" ;; \
-			m3|m4) img="test_320x128.ppm" ;; \
+			m1|m2|s1|s2) img="test_320x256.ppm" ;; \
+			m3|m4|s3|s4) img="test_320x128.ppm" ;; \
 		esac; \
 		echo "Testing mode: $$mode using inputs/$$img"; \
 		./$(TARGET) --mode $$mode inputs/$$img $(TEST_OUTPUT_DIR)/$$mode.wav; \
-		if [ "$$mode" = "m1" ] || [ "$$mode" = "m2" ]; then \
+		if [ "$$mode" = "m1" ] || [ "$$mode" = "m2" ] || [ "$$mode" = "s1" ] || [ "$$mode" = "s2" ]; then \
 			echo "  Decoding $$mode..."; \
 			script -q -c "$(SSTV_DECODER) -d $(TEST_OUTPUT_DIR)/$$mode.wav -o $(TEST_OUTPUT_DIR)/$$mode.png" /dev/null > $(TEST_OUTPUT_DIR)/$$mode.log 2>&1 || \
 			(echo "  Decoding $$mode FAILED (check $(TEST_OUTPUT_DIR)/$$mode.log)" && exit 1); \
