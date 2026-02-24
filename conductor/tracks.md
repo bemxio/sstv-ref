@@ -4,5 +4,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Fix Robot 36 shadowing and Robot 72 horizontal skew in decoder.**
+- [x] **Track: Fix Robot 36 shadowing and Robot 72 horizontal skew in decoder.**
 *Link: [./tracks/robot_color_fix_20260224/](./tracks/robot_color_fix_20260224/)*
