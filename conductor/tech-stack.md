@@ -15,3 +15,4 @@
 - **JSON:** Used for structured storage of the parsed SSTV mode specifications (`sstv_modes.json`), enabling programmatic access.
 - **Markdown:** Used for human-readable documentation and tabular representation of the specifications.
 - **PPM / PGM:** Standard image formats used for the generated test patterns (color and grayscale respectively).
+- **WAV:** Standard audio format used for the generated SSTV signals.
