@@ -8,8 +8,7 @@
 #endif
 
 int main() {
-    printf("Testing waveform generation...
-");
+    printf("Testing waveform generation...\n");
 
     const float sample_rate = 44100.0;
     const float frequency = 1000.0; // 1kHz
@@ -28,7 +27,6 @@ int main() {
     // After 10ms (10 cycles exactly if sample_rate was multiple of freq)
     // 441 / 44100 = 0.01s. 1000 Hz * 0.01s = 10 cycles.
     // Phase should be back to 0 (or multiple of 2*PI).
-    // The internal phase in the function might be tracked in radians.
     
     // Check first sample is sin(0) = 0
     assert(fabs(buffer[0] - 0.0) < 0.001);
@@ -38,7 +36,6 @@ int main() {
     // Buffer[11] should be near sin(pi/2) = 1.0
     assert(buffer[11] > 0.9);
 
-    printf("Waveform generation tests PASSED
-");
+    printf("Waveform generation tests PASSED\n");
     return 0;
 }
