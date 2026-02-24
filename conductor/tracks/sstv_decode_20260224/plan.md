@@ -23,3 +23,8 @@
 - [x] Task: Integrate with PPM writer to save the decoded frame. a79f485
 - [x] Task: End-to-end test: Encode a test image, add silence, and decode it back to PPM. a79f485
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Martin M1 Decoder' (Protocol in workflow.md) a79f485
+
+## Phase: Review Fixes
+- [x] Task: Fix frequency resolution and black image issues in DSP 068fcdd
+- [x] Task: Fix horizontal jitter and alignment via per-line re-sync 068fcdd
+- [x] Task: Implement high-precision cumulative timing for stable decodes 068fcdd
