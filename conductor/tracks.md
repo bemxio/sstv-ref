@@ -4,5 +4,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: flesh out the implementation for all the other supported Martin modes.**
+- [x] **Track: flesh out the implementation for all the other supported Martin modes.**
 *Link: [./tracks/martin_modes_20260224/](./tracks/martin_modes_20260224/)*
