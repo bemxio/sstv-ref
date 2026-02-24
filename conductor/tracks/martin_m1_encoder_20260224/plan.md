@@ -15,7 +15,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Core SSTV Encoding Logic (Martin M1)' (Protocol in workflow.md) 8dbab5d
 
 ## Phase 3: Integration and Audio Export
-- [ ] Task: Write Tests for WAV file export
+- [x] Task: Write Tests for WAV file export d296a6e
 - [ ] Task: Implement WAV file export
 - [ ] Task: Write Tests for Main CLI application
 - [ ] Task: Implement Main CLI application combining image parsing, encoding, and WAV export
