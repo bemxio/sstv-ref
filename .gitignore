@@ -1,0 +1,19 @@
+# Compilation artifacts
+*.o
+sstv_encode
+tests/test_timings
+tests/test_waveform
+tests/test_ppm
+tests/test_wav
+tests/test_vis
+
+# Test outputs
+tests/output/*
+!tests/output/.gitkeep
+
+# Python artifacts
+__pycache__/
+*.pyc
+
+# Local config
+.env
