@@ -29,7 +29,7 @@ int generate_vis_header(float *buffer, int mode_id, float sample_rate, float *ph
     generate_sine(&buffer[current_sample], len, FREQ_BREAK, sample_rate, phase);
     current_sample += len;
 
-    // 3. Leader Tone (100 ms)
+    // 3. Leader Tone (300 ms)
     len = (int)(DUR_LEADER_2 * sample_rate / 1000.0f);
     generate_sine(&buffer[current_sample], len, FREQ_LEADER, sample_rate, phase);
     current_sample += len;

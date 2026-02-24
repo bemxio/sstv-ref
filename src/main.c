@@ -36,8 +36,8 @@ int main(int argc, char **argv) {
     int samples_per_line = (int)((MARTIN_M1_SYNC_MS + (4 * MARTIN_M1_GAP_MS) + (3 * MARTIN_M1_COLOR_DURATION_MS)) * SAMPLE_RATE / 1000.0);
     int image_samples = samples_per_line * MARTIN_M1_HEIGHT;
     
-    // VIS Header: 710ms
-    int vis_samples = (int)(710.0f * SAMPLE_RATE / 1000.0f);
+    // VIS Header: 910ms
+    int vis_samples = (int)(910.0f * SAMPLE_RATE / 1000.0f);
     int total_samples = vis_samples + image_samples;
 
     float *audio_buffer = (float *)calloc(total_samples, sizeof(float));

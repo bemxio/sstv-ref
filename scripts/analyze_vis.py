@@ -7,39 +7,44 @@ def analyze_vis(filename):
     if data.dtype == np.int16:
         data = data.astype(np.float32) / 32767.0
     
-    # VIS segments (ms)
+    # Precise timing matching C code (fixed)
+    # Mode 44: 0101100. LSB first: 0, 0, 1, 1, 0, 1, 0. 
+    # Parity (even): count(1s)=3, so parity=1.
     segments = [
-        ("Leader 1", 300),
-        ("Break", 10),
-        ("Leader 2", 300),
-        ("Start Bit", 30),
-        ("Bit 0", 30),
-        ("Bit 1", 30),
-        ("Bit 2", 30),
-        ("Bit 3", 30),
-        ("Bit 4", 30),
-        ("Bit 5", 30),
-        ("Bit 6", 30),
-        ("Parity", 30),
-        ("Stop Bit", 30)
+        ("Leader 1", 300, 1900),
+        ("Break", 10, 1200),
+        ("Leader 2", 300, 1900),
+        ("Start Bit", 30, 1200),
+        ("Bit 0", 30, 1300), # 0
+        ("Bit 1", 30, 1300), # 0
+        ("Bit 2", 30, 1100), # 1
+        ("Bit 3", 30, 1100), # 1
+        ("Bit 4", 30, 1300), # 0
+        ("Bit 5", 30, 1100), # 1
+        ("Bit 6", 30, 1300), # 0
+        ("Parity", 30, 1100), # 1 (Even)
+        ("Stop Bit", 30, 1200)
     ]
     
-    current_sample = 0
-    print(f"{'Segment':<15} | {'Start (ms)':<10} | {'Freq (Hz)':<10}")
-    print("-" * 40)
+    print(f"Final Verification of {filename}")
+    print(f"{'Segment':<15} | {'Start (ms)':<10} | {'Freq (Hz)':<10} | {'Expected':<10} | {'Status'}")
+    print("-" * 70)
     
-    for name, duration in segments:
+    current_sample = 0
+    for name, duration, expected_freq in segments:
         num_samples = int(duration * sample_rate / 1000.0)
         segment_data = data[current_sample:current_sample + num_samples]
         
-        # Estimate frequency using zero crossings
-        zero_crossings = np.where(np.diff(np.sign(segment_data)))[0]
-        if len(zero_crossings) > 1:
-            freq = (len(zero_crossings) / 2.0) / (duration / 1000.0)
+        if len(segment_data) > 0:
+            fft_data = np.abs(np.fft.rfft(segment_data))
+            freqs = np.fft.rfftfreq(len(segment_data), 1.0/sample_rate)
+            idx = np.argmax(fft_data)
+            freq = freqs[idx]
         else:
             freq = 0
             
-        print(f"{name:<15} | {current_sample * 1000.0 / sample_rate:<10.1f} | {freq:<10.1f}")
+        status = "OK" if abs(freq - expected_freq) < 50 else "FAIL"
+        print(f"{name:<15} | {current_sample * 1000.0 / sample_rate:<10.1f} | {freq:<10.1f} | {expected_freq:<10.1f} | {status}")
         current_sample += num_samples
 
 if __name__ == "__main__":

@@ -12,3 +12,4 @@ Implement a Vanilla C command-line tool that encodes a standard PPM image (320x2
   - PPM Parser
   - WAV Exporter
   - SSTV Encoder (Martin M1 timings)
+  - VIS Header Generator (Standard SSTV header)
