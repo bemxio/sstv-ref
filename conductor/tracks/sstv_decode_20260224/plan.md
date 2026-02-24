@@ -1,0 +1,25 @@
+# Implementation Plan - SSTV Decoder (Martin M1)
+
+## Phase 1: Scaffolding and Infrastructure [checkpoint: ]
+- [ ] Task: Update `Makefile` to include `sstv_decode` target and any new dependencies.
+- [ ] Task: Create `src/decode_main.c` with basic CLI argument parsing.
+- [ ] Task: Implement a basic WAV reader for the decoder (sharing `src/wav.c` logic if possible).
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Scaffolding and Infrastructure' (Protocol in workflow.md)
+
+## Phase 2: Signal Processing & Frequency Detection [checkpoint: ]
+- [ ] Task: Implement a sliding-window frequency estimator (e.g., using Goertzel filters for speed and precision).
+- [ ] Task: Write unit tests to verify frequency detection accuracy across the SSTV range (1100-2300 Hz).
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Signal Processing' (Protocol in workflow.md)
+
+## Phase 3: VIS Detection and Mode Identification [checkpoint: ]
+- [ ] Task: Implement logic to scan the audio stream for the 1900 Hz leader and 1200 Hz break.
+- [ ] Task: Implement VIS bit decoding (LSB first, even parity) to identify the mode ID.
+- [ ] Task: Write unit tests using synthetic WAV files containing valid VIS headers.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: VIS Detection' (Protocol in workflow.md)
+
+## Phase 4: Martin M1 Decoder Implementation [checkpoint: ]
+- [ ] Task: Implement the Martin M1 scan-line sequence logic (Sync -> Gap -> Green -> Gap -> Blue -> Gap -> Red -> Gap).
+- [ ] Task: Implement pixel frequency-to-intensity mapping.
+- [ ] Task: Integrate with PPM writer to save the decoded frame.
+- [ ] Task: End-to-end test: Encode a test image, add silence, and decode it back to PPM.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Martin M1 Decoder' (Protocol in workflow.md)
