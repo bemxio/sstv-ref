@@ -10,7 +10,7 @@
 - [x] Task: Implement Martin M1 timing constants in C 8aebf91
 - [x] Task: Write Tests for Waveform generation (Sine wave) 23fa605
 - [x] Task: Implement Waveform generation b8038e0
-- [ ] Task: Write Tests for PPM Image parsing
+- [x] Task: Write Tests for PPM Image parsing 9011abf
 - [ ] Task: Implement PPM Image parsing
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Core SSTV Encoding Logic (Martin M1)' (Protocol in workflow.md)
 
