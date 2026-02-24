@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #pragma pack(push, 1)
 typedef struct {
@@ -26,19 +27,19 @@ int write_wav(const char *filename, float *samples, int num_samples, int sample_
     if (!fp) return 1;
 
     WavHeader header;
-    header.chunk_id[0] = 'R'; header.chunk_id[1] = 'I'; header.chunk_id[2] = 'F'; header.chunk_id[3] = 'F';
-    header.format[0] = 'W'; header.format[1] = 'A'; header.format[2] = 'V'; header.format[3] = 'E';
-    header.subchunk1_id[0] = 'f'; header.subchunk1_id[1] = 'm'; header.subchunk1_id[2] = 't'; header.subchunk1_id[3] = ' ';
+    memcpy(header.chunk_id, "RIFF", 4);
+    header.chunk_size = 36 + num_samples * 2;
+    memcpy(header.format, "WAVE", 4);
+    memcpy(header.subchunk1_id, "fmt ", 4);
     header.subchunk1_size = 16;
     header.audio_format = 1; // PCM
     header.num_channels = 1;
     header.sample_rate = sample_rate;
     header.bits_per_sample = 16;
-    header.byte_rate = sample_rate * header.num_channels * header.bits_per_sample / 8;
-    header.block_align = header.num_channels * header.bits_per_sample / 8;
-    header.subchunk2_id[0] = 'd'; header.subchunk2_id[1] = 'a'; header.subchunk2_id[2] = 't'; header.subchunk2_id[3] = 'a';
-    header.subchunk2_size = num_samples * header.num_channels * header.bits_per_sample / 8;
-    header.chunk_size = 36 + header.subchunk2_size;
+    header.byte_rate = sample_rate * 2;
+    header.block_align = 2;
+    memcpy(header.subchunk2_id, "data", 4);
+    header.subchunk2_size = num_samples * 2;
 
     fwrite(&header, sizeof(WavHeader), 1, fp);
 
@@ -50,6 +51,49 @@ int write_wav(const char *filename, float *samples, int num_samples, int sample_
         fwrite(&pcm, sizeof(int16_t), 1, fp);
     }
 
+    fclose(fp);
+    return 0;
+}
+
+int read_wav(const char *filename, float **samples, int *num_samples, int *sample_rate) {
+    FILE *fp = fopen(filename, "rb");
+    if (!fp) return 1;
+
+    WavHeader header;
+    if (fread(&header, sizeof(WavHeader), 1, fp) != 1) {
+        fclose(fp);
+        return 1;
+    }
+
+    if (memcmp(header.chunk_id, "RIFF", 4) != 0 || memcmp(header.format, "WAVE", 4) != 0) {
+        fclose(fp);
+        return 1;
+    }
+
+    if (header.audio_format != 1 || header.bits_per_sample != 16) {
+        // Only supporting 16-bit PCM for now
+        fprintf(stderr, "Error: Only 16-bit PCM WAV files are supported.\n");
+        fclose(fp);
+        return 1;
+    }
+
+    *num_samples = header.subchunk2_size / (header.num_channels * 2);
+    *sample_rate = header.sample_rate;
+    *samples = (float *)malloc(*num_samples * sizeof(float));
+
+    int16_t *pcm_buf = (int16_t *)malloc(header.num_channels * 2);
+    for (int i = 0; i < *num_samples; i++) {
+        if (fread(pcm_buf, 2, header.num_channels, fp) != header.num_channels) break;
+        
+        // Average channels for mono conversion
+        float sum = 0;
+        for (int c = 0; c < header.num_channels; c++) {
+            sum += pcm_buf[c] / 32767.0f;
+        }
+        (*samples)[i] = sum / header.num_channels;
+    }
+
+    free(pcm_buf);
     fclose(fp);
     return 0;
 }

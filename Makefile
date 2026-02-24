@@ -1,20 +1,27 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c11 -O2
-TARGET = sstv_encode
+TARGET_ENCODE = sstv_encode
+TARGET_DECODE = sstv_decode
 TEST_TIMINGS = tests/test_timings
 TEST_WAVEFORM = tests/test_waveform
 TEST_PPM = tests/test_ppm
 TEST_WAV = tests/test_wav
 TEST_VIS = tests/test_vis
 TEST_SAMPLERATE = tests/test_samplerate
-SRCS = src/main.c src/waveform.c src/ppm.c src/wav.c src/vis.c src/color.c src/utils.c
+
+COMMON_SRCS = src/waveform.c src/ppm.c src/wav.c src/vis.c src/color.c src/utils.c
+ENCODE_SRCS = src/main.c $(COMMON_SRCS)
+DECODE_SRCS = src/decode_main.c $(COMMON_SRCS)
+
 TEST_TIMINGS_SRCS = tests/test_timings.c
 TEST_WAVEFORM_SRCS = tests/test_waveform.c src/waveform.c
 TEST_PPM_SRCS = tests/test_ppm.c src/ppm.c
 TEST_WAV_SRCS = tests/test_wav.c src/wav.c
 TEST_VIS_SRCS = tests/test_vis.c src/vis.c src/waveform.c
 TEST_SAMPLERATE_SRCS = tests/test_samplerate.c src/utils.c
-OBJS = $(SRCS:.c=.o)
+
+ENCODE_OBJS = $(ENCODE_SRCS:.c=.o)
+DECODE_OBJS = $(DECODE_SRCS:.c=.o)
 TEST_TIMINGS_OBJS = $(TEST_TIMINGS_SRCS:.c=.o)
 TEST_WAVEFORM_OBJS = $(TEST_WAVEFORM_SRCS:.c=.o)
 TEST_PPM_OBJS = $(TEST_PPM_SRCS:.c=.o)
@@ -22,9 +29,12 @@ TEST_WAV_OBJS = $(TEST_WAV_SRCS:.c=.o)
 TEST_VIS_OBJS = $(TEST_VIS_SRCS:.c=.o)
 TEST_SAMPLERATE_OBJS = $(TEST_SAMPLERATE_SRCS:.c=.o)
 
-all: $(TARGET) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS) $(TEST_SAMPLERATE)
+all: $(TARGET_ENCODE) $(TARGET_DECODE) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS) $(TEST_SAMPLERATE)
 
-$(TARGET): $(OBJS)
+$(TARGET_ENCODE): $(ENCODE_OBJS)
+	$(CC) $(CFLAGS) -o $@ $^ -lm
+
+$(TARGET_DECODE): $(DECODE_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ -lm
 
 $(TEST_TIMINGS): $(TEST_TIMINGS_OBJS)
@@ -49,15 +59,15 @@ $(TEST_SAMPLERATE): $(TEST_SAMPLERATE_OBJS)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
-	rm -f $(OBJS) $(TEST_TIMINGS_OBJS) $(TEST_WAVEFORM_OBJS) $(TEST_PPM_OBJS) $(TEST_WAV_OBJS) $(TEST_VIS_OBJS) $(TEST_SAMPLERATE_OBJS) $(TARGET) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS) $(TEST_SAMPLERATE)
+	rm -f src/*.o tests/*.o $(TARGET_ENCODE) $(TARGET_DECODE) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS) $(TEST_SAMPLERATE)
 
 # Test configuration
 MODES = m1 m2 m3 m4 s1 s2 s3 s4 r12 r24 r36 r72 rb8 rb12 rb24 rb36 pd50 pd90 pd120 pd160 pd180 pd240
 TEST_OUTPUT_DIR = tests/output
-SSTV_DECODER = /usr/local/bin/sstv
+SSTV_DECODER_REF = /usr/local/bin/sstv
 
 # End-to-End Verification
-generate-tests: $(TARGET)
+generate-tests: $(TARGET_ENCODE)
 	@mkdir -p $(TEST_OUTPUT_DIR)
 	@for mode in $(MODES); do \
 		case $$mode in \
@@ -69,11 +79,11 @@ generate-tests: $(TARGET)
 			pd160) img="test_512x384.ppm" ;; \
 		esac; \
 		echo "Testing mode: $$mode using inputs/$$img"; \
-		./$(TARGET) --mode $$mode inputs/$$img $(TEST_OUTPUT_DIR)/$$mode.wav; \
+		./$(TARGET_ENCODE) --mode $$mode inputs/$$img $(TEST_OUTPUT_DIR)/$$mode.wav; \
 		case $$mode in \
 			m1|m2|s1|s2|r36|r72|pd50|pd90|pd120|pd160|pd180|pd240) \
 				echo "  Decoding $$mode..."; \
-				script -q -c "$(SSTV_DECODER) -d $(TEST_OUTPUT_DIR)/$$mode.wav -o $(TEST_OUTPUT_DIR)/$$mode.png" /dev/null > $(TEST_OUTPUT_DIR)/$$mode.log 2>&1 || \
+				script -q -c "$(SSTV_DECODER_REF) -d $(TEST_OUTPUT_DIR)/$$mode.wav -o $(TEST_OUTPUT_DIR)/$$mode.png" /dev/null > $(TEST_OUTPUT_DIR)/$$mode.log 2>&1 || \
 				(echo "  Decoding $$mode FAILED (check $(TEST_OUTPUT_DIR)/$$mode.log)" && exit 1); \
 				;; \
 			*) \
