@@ -38,25 +38,27 @@ function createWavBlob(pcmData, sampleRate) {
     return new Blob([buffer], { type: 'audio/wav' });
 }
 
-// Helper to extract PCM data from a WAV file (skipping the header)
+// Helper to extract PCM data from an audio file (WAV, MP3, etc.)
+// Returns mono 11025Hz 16-bit PCM as Uint8Array
 async function extractPcmData(blob) {
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 11025 });
     const arrayBuffer = await blob.arrayBuffer();
-    const view = new DataView(arrayBuffer);
     
-    // Simple validation: check for "RIFF" and "WAVE"
-    if (view.getUint32(0, false) !== 0x52494646 || view.getUint32(8, false) !== 0x57415645) {
-        throw new Error("Invalid WAV file format.");
-    }
-
-    // Find the "data" chunk
-    let offset = 12;
-    while (offset < arrayBuffer.byteLength) {
-        const chunkId = view.getUint32(offset, false);
-        const chunkSize = view.getUint32(offset + 4, true);
-        if (chunkId === 0x64617461) { // "data"
-            return new Uint8Array(arrayBuffer, offset + 8, chunkSize);
+    try {
+        const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+        const floatData = audioBuffer.getChannelData(0); // Get first channel
+        const pcmData = new Int16Array(floatData.length);
+        
+        for (let i = 0; i < floatData.length; i++) {
+            // Clamp and convert to 16-bit PCM
+            const s = Math.max(-1, Math.min(1, floatData[i]));
+            pcmData[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
         }
-        offset += 8 + chunkSize;
+        
+        return new Uint8Array(pcmData.buffer);
+    } catch (e) {
+        throw new Error("Failed to decode audio: " + e.message);
+    } finally {
+        audioContext.close();
     }
-    throw new Error("Could not find data chunk in WAV file.");
 }
