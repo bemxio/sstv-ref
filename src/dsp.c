@@ -6,9 +6,7 @@
 #endif
 
 float goertzel_power(float *samples, int num_samples, float target_freq, float sample_rate) {
-    float k = (int)(0.5f + ((float)num_samples * target_freq) / sample_rate);
-    float omega = (2.0f * M_PI * k) / (float)num_samples;
-    float sine = sinf(omega);
+    float omega = (2.0f * M_PI * target_freq) / sample_rate;
     float cosine = cosf(omega);
     float coeff = 2.0f * cosine;
 
@@ -26,8 +24,19 @@ float estimate_frequency(float *samples, int num_samples, float sample_rate) {
     float max_power = -1.0f;
     float best_freq = 0.0f;
 
-    // Scan the SSTV range in 10Hz steps
-    for (float f = 1100.0f; f <= 2300.0f; f += 10.0f) {
+    // Coarse scan: 20Hz steps
+    for (float f = 1100.0f; f <= 2300.0f; f += 20.0f) {
+        float p = goertzel_power(samples, num_samples, f, sample_rate);
+        if (p > max_power) {
+            max_power = p;
+            best_freq = f;
+        }
+    }
+
+    // Fine scan around the best coarse frequency: 5Hz steps
+    float coarse_best = best_freq;
+    for (float f = coarse_best - 15.0f; f <= coarse_best + 15.0f; f += 5.0f) {
+        if (f < 1100.0f || f > 2300.0f) continue;
         float p = goertzel_power(samples, num_samples, f, sample_rate);
         if (p > max_power) {
             max_power = p;
