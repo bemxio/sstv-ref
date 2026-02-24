@@ -1,0 +1,8 @@
+{
+  "track_id": "martin_m1_encoder_20260224",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-02-24T00:00:00Z",
+  "updated_at": "2026-02-24T00:00:00Z",
+  "description": "Implement Vanilla C Martin M1 Encoder and Make Build System"
+}

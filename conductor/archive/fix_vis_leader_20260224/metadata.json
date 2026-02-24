@@ -1,0 +1,8 @@
+{
+  "track_id": "fix_vis_leader_20260224",
+  "type": "bug",
+  "status": "new",
+  "created_at": "2026-02-24T00:00:00Z",
+  "updated_at": "2026-02-24T00:00:00Z",
+  "description": "Fix VIS header leader timings"
+}
