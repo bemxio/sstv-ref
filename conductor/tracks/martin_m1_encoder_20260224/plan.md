@@ -8,7 +8,7 @@
 ## Phase 2: Core SSTV Encoding Logic (Martin M1)
 - [x] Task: Write Tests for Martin M1 timing constants 8f832cd
 - [x] Task: Implement Martin M1 timing constants in C 8aebf91
-- [ ] Task: Write Tests for Waveform generation (Sine wave)
+- [x] Task: Write Tests for Waveform generation (Sine wave) 23fa605
 - [ ] Task: Implement Waveform generation
 - [ ] Task: Write Tests for PPM Image parsing
 - [ ] Task: Implement PPM Image parsing
