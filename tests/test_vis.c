@@ -10,8 +10,8 @@ int main() {
     const float sample_rate = 44100.0f;
     const int mode_id = 44; // Martin M1
     
-    // Total duration: 300 + 10 + 100 + 30 + (8 * 30) + 30 = 710ms
-    int num_samples = (int)(710.0f * sample_rate / 1000.0f);
+    // Total duration: 300 + 10 + 300 + 30 + (8 * 30) + 30 = 910ms
+    int num_samples = (int)(910.0f * sample_rate / 1000.0f);
     float *buffer = (float *)calloc(num_samples, sizeof(float));
     assert(buffer != NULL);
 
