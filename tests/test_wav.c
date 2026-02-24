@@ -4,8 +4,7 @@
 #include "../src/wav.h"
 
 int main() {
-    printf("Testing WAV export...
-");
+    printf("Testing WAV export...\n");
 
     const int sample_rate = 44100;
     const int num_samples = 44100; // 1 second
@@ -31,7 +30,6 @@ int main() {
     assert(size == 44 + (num_samples * 2));
 
     free(samples);
-    printf("WAV export tests PASSED
-");
+    printf("WAV export tests PASSED\n");
     return 0;
 }
