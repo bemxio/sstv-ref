@@ -22,11 +22,12 @@ Encode an image:
 ./sstv_encode --mode m1 input.ppm output.wav
 ```
 
-Supported modes for `--mode`: 
-- **Martin:** `m1`, `m2`, `m3`, `m4`
-- **Scottie:** `s1`, `s2`, `s3`, `s4`
-- **Robot:** `r12`, `r24`, `r36`, `r72`, `rb8`, `rb12`, `rb24`, `rb36`
-- **PD:** `pd50`, `pd90`, `pd120`, `pd160`, `pd180`, `pd240`
+### Command-line Options
+
+- `--mode <name>`: Specify the SSTV mode (e.g., `m1`, `s1`, `r36`, `pd120`).
+- `-s <samplerate>`: Specify the output sample rate in Hz.
+  - Supported rates: 8000, 11025, 16000, 22050, 32000, 44100, 48000.
+  - Default rate: 11025 Hz.
 
 ## Modes supported
 
