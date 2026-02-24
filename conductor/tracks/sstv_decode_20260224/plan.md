@@ -1,10 +1,10 @@
 # Implementation Plan - SSTV Decoder (Martin M1)
 
-## Phase 1: Scaffolding and Infrastructure [checkpoint: ]
-- [ ] Task: Update `Makefile` to include `sstv_decode` target and any new dependencies.
-- [ ] Task: Create `src/decode_main.c` with basic CLI argument parsing.
-- [ ] Task: Implement a basic WAV reader for the decoder (sharing `src/wav.c` logic if possible).
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Scaffolding and Infrastructure' (Protocol in workflow.md)
+## Phase 1: Scaffolding and Infrastructure [checkpoint: 28ba19d]
+- [x] Task: Update `Makefile` to include `sstv_decode` target and any new dependencies. 28ba19d
+- [x] Task: Create `src/decode_main.c` with basic CLI argument parsing. 28ba19d
+- [x] Task: Implement a basic WAV reader for the decoder (sharing `src/wav.c` logic if possible). 28ba19d
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Scaffolding and Infrastructure' (Protocol in workflow.md) 28ba19d
 
 ## Phase 2: Signal Processing & Frequency Detection [checkpoint: ]
 - [ ] Task: Implement a sliding-window frequency estimator (e.g., using Goertzel filters for speed and precision).
