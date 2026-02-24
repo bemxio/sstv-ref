@@ -1,0 +1,8 @@
+{
+  "track_id": "gh_pages_deploy_20260224",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-02-24T14:15:00Z",
+  "updated_at": "2026-02-24T14:15:00Z",
+  "description": "Automated build and deployment of Web SSTV Suite to GitHub Pages."
+}
