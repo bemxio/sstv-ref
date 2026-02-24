@@ -16,7 +16,7 @@ int generate_vis_header(float *buffer, int mode_id, float sample_rate, float *ph
     // Durations (ms)
     const float DUR_LEADER_1 = 300.0f;
     const float DUR_BREAK = 10.0f;
-    const float DUR_LEADER_2 = 100.0f;
+    const float DUR_LEADER_2 = 300.0f;
     const float DUR_BIT = 30.0f;
 
     // 1. Leader Tone (300 ms)
