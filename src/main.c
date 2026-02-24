@@ -8,7 +8,7 @@
 #include "wav.h"
 #include "vis.h"
 
-#define SAMPLE_RATE 44100.0f
+#define SAMPLE_RATE 44100.0
 
 int main(int argc, char **argv) {
     if (argc < 3) {
@@ -32,13 +32,11 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    // Calculate timings
-    int samples_per_line = (int)((MARTIN_M1_SYNC_MS + (4 * MARTIN_M1_GAP_MS) + (3 * MARTIN_M1_COLOR_DURATION_MS)) * SAMPLE_RATE / 1000.0);
-    int image_samples = samples_per_line * MARTIN_M1_HEIGHT;
-    
-    // VIS Header: 910ms
-    int vis_samples = (int)(910.0f * SAMPLE_RATE / 1000.0f);
-    int total_samples = vis_samples + image_samples;
+    // Calculate timings accurately using doubles
+    double line_duration_ms = MARTIN_M1_SYNC_MS + (4 * MARTIN_M1_GAP_MS) + (3 * MARTIN_M1_COLOR_DURATION_MS);
+    double vis_duration_ms = 910.0;
+    double total_duration_ms = vis_duration_ms + (line_duration_ms * MARTIN_M1_HEIGHT);
+    int total_samples = (int)ceil(total_duration_ms * SAMPLE_RATE / 1000.0) + 100;
 
     float *audio_buffer = (float *)calloc(total_samples, sizeof(float));
     if (!audio_buffer) {
@@ -48,23 +46,26 @@ int main(int argc, char **argv) {
     }
 
     float phase = 0.0f;
-    int current_sample = 0;
+    double current_time_ms = 0.0;
 
     printf("Generating VIS header (Mode 44 - Martin M1)...\n");
-    current_sample += generate_vis_header(audio_buffer, 44, SAMPLE_RATE, &phase);
+    generate_vis_header(audio_buffer, 44, (float)SAMPLE_RATE, &phase);
+    current_time_ms = 910.0;
 
     printf("Encoding Martin M1 SSTV signal...\n");
 
     for (int y = 0; y < MARTIN_M1_HEIGHT; y++) {
         // 1. Sync pulse (1200 Hz)
-        int sync_len = (int)(MARTIN_M1_SYNC_MS * SAMPLE_RATE / 1000.0);
-        generate_sine(&audio_buffer[current_sample], sync_len, 1200.0f, SAMPLE_RATE, &phase);
-        current_sample += sync_len;
+        int start_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
+        current_time_ms += MARTIN_M1_SYNC_MS;
+        int end_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
+        generate_sine(&audio_buffer[start_sample], end_sample - start_sample, 1200.0f, (float)SAMPLE_RATE, &phase);
 
         // 2. Initial Gap (1500 Hz)
-        int gap_len = (int)(MARTIN_M1_GAP_MS * SAMPLE_RATE / 1000.0);
-        generate_sine(&audio_buffer[current_sample], gap_len, 1500.0f, SAMPLE_RATE, &phase);
-        current_sample += gap_len;
+        start_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
+        current_time_ms += MARTIN_M1_GAP_MS;
+        end_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
+        generate_sine(&audio_buffer[start_sample], end_sample - start_sample, 1500.0f, (float)SAMPLE_RATE, &phase);
 
         // 3. Color components G, B, R
         for (int c = 0; c < 3; c++) {
@@ -75,21 +76,26 @@ int main(int argc, char **argv) {
             else if (c == 1) color_idx = 2; // Blue
             else color_idx = 0;             // Red
 
-            int pixel_duration_samples = (int)(MARTIN_M1_PIXEL_DURATION_MS * SAMPLE_RATE / 1000.0);
             for (int x = 0; x < MARTIN_M1_WIDTH; x++) {
+                start_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
+                current_time_ms += MARTIN_M1_PIXEL_DURATION_MS;
+                end_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
+                
                 unsigned char val = image_data[(y * width + x) * 3 + color_idx];
                 float freq = 1500.0f + (val / 255.0f) * 800.0f; // 1500-2300 Hz
-                generate_sine(&audio_buffer[current_sample], pixel_duration_samples, freq, SAMPLE_RATE, &phase);
-                current_sample += pixel_duration_samples;
+                generate_sine(&audio_buffer[start_sample], end_sample - start_sample, freq, (float)SAMPLE_RATE, &phase);
             }
 
             // Gap after each component
-            generate_sine(&audio_buffer[current_sample], gap_len, 1500.0f, SAMPLE_RATE, &phase);
-            current_sample += gap_len;
+            start_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
+            current_time_ms += MARTIN_M1_GAP_MS;
+            end_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
+            generate_sine(&audio_buffer[start_sample], end_sample - start_sample, 1500.0f, (float)SAMPLE_RATE, &phase);
         }
     }
 
-    if (write_wav(output_file, audio_buffer, total_samples, (int)SAMPLE_RATE) != 0) {
+    int actual_total_samples = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
+    if (write_wav(output_file, audio_buffer, actual_total_samples, (int)SAMPLE_RATE) != 0) {
         fprintf(stderr, "Error: Could not write WAV file %s\n", output_file);
         free(audio_buffer);
         free(image_data);
