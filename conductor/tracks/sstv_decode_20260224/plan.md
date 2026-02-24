@@ -6,10 +6,10 @@
 - [x] Task: Implement a basic WAV reader for the decoder (sharing `src/wav.c` logic if possible). 28ba19d
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Scaffolding and Infrastructure' (Protocol in workflow.md) 28ba19d
 
-## Phase 2: Signal Processing & Frequency Detection [checkpoint: ]
-- [ ] Task: Implement a sliding-window frequency estimator (e.g., using Goertzel filters for speed and precision).
-- [ ] Task: Write unit tests to verify frequency detection accuracy across the SSTV range (1100-2300 Hz).
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Signal Processing' (Protocol in workflow.md)
+## Phase 2: Signal Processing & Frequency Detection [checkpoint: 039522d]
+- [x] Task: Implement a sliding-window frequency estimator (e.g., using Goertzel filters for speed and precision). 039522d
+- [x] Task: Write unit tests to verify frequency detection accuracy across the SSTV range (1100-2300 Hz). 039522d
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Signal Processing' (Protocol in workflow.md) 039522d
 
 ## Phase 3: VIS Detection and Mode Identification [checkpoint: ]
 - [ ] Task: Implement logic to scan the audio stream for the 1900 Hz leader and 1200 Hz break.
