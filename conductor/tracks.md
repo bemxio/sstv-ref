@@ -4,5 +4,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Time to implement the various PD modes.**
+- [x] **Track: Time to implement the various PD modes.**
 *Link: [./tracks/pd_modes_20260224/](./tracks/pd_modes_20260224/)*
