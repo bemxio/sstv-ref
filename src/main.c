@@ -172,8 +172,8 @@ int main(int argc, char **argv) {
     } else if (mode->system == SYSTEM_ROBOT) {
         if (strcmp(mode->name, "r12") == 0) line_ms = ROBOT_12_SYNC_MS + ROBOT_12_PORCH_MS + ROBOT_12_Y_MS + ROBOT_12_C_MS;
         else if (strcmp(mode->name, "r24") == 0) line_ms = ROBOT_24_SYNC_MS + ROBOT_24_PORCH_MS + ROBOT_24_Y_MS + ROBOT_24_SEP_MS + 2*ROBOT_24_C_MS;
-        else if (strcmp(mode->name, "r36") == 0) line_ms = 9.0 + 3.0 + 88.0 + 4.5 + 1.5 + 44.0;
-        else if (strcmp(mode->name, "r72") == 0) line_ms = 9.0 + 3.0 + 138.0 + 4.5 + 1.5 + 69.0 + 4.5 + 1.5 + 69.0;
+        else if (strcmp(mode->name, "r36") == 0) line_ms = ROBOT_36_SYNC_MS + ROBOT_36_PORCH_MS + ROBOT_36_Y_MS + ROBOT_36_SEP_MS + ROBOT_36_SEP_PORCH_MS + ROBOT_36_C_MS;
+        else if (strcmp(mode->name, "r72") == 0) line_ms = ROBOT_72_SYNC_MS + ROBOT_72_PORCH_MS + ROBOT_72_Y_MS + 2*(ROBOT_72_SEP_MS + ROBOT_72_SEP_PORCH_MS + ROBOT_72_C_MS);
         else line_ms = 300.0;
     } else if (mode->system == SYSTEM_ROBOT_BW) {
         line_ms = mode->sync_ms + mode->porch_ms + mode->color_ms;
@@ -244,20 +244,20 @@ int main(int argc, char **argv) {
                     encode_component(audio_buffer, &current_time_ms, ROBOT_12_C_MS, mode->width/2, c_buf, (float)sample_rate, &phase);
                 }
             } else if (strcmp(mode->name, "r36") == 0) {
-                encode_tone(audio_buffer, &current_time_ms, 9.0, 1200.0f, (float)sample_rate, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 3.0, 1500.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_36_SYNC_MS, 1200.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_36_PORCH_MS, 1500.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
-                encode_component(audio_buffer, &current_time_ms, 88.0, mode->width, y_buf, (float)sample_rate, &phase);
+                encode_component(audio_buffer, &current_time_ms, ROBOT_36_Y_MS, mode->width, y_buf, (float)sample_rate, &phase);
                 if (y % 2 == 0) {
-                    encode_tone(audio_buffer, &current_time_ms, 4.5, 1500.0f, (float)sample_rate, &phase);
-                    encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, (float)sample_rate, &phase);
+                    encode_tone(audio_buffer, &current_time_ms, ROBOT_36_SEP_MS, 1500.0f, (float)sample_rate, &phase);
+                    encode_tone(audio_buffer, &current_time_ms, ROBOT_36_SEP_PORCH_MS, 1900.0f, (float)sample_rate, &phase);
                     for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cr + ycrcb_data[y*mode->width+2*x+1].cr + ycrcb_data[(y+1)*mode->width+2*x].cr + ycrcb_data[(y+1)*mode->width+2*x+1].cr) / 4;
-                    encode_component(audio_buffer, &current_time_ms, 44.0, mode->width/2, c_buf, (float)sample_rate, &phase);
+                    encode_component(audio_buffer, &current_time_ms, ROBOT_36_C_MS, mode->width/2, c_buf, (float)sample_rate, &phase);
                 } else {
-                    encode_tone(audio_buffer, &current_time_ms, 4.5, 2300.0f, (float)sample_rate, &phase);
-                    encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, (float)sample_rate, &phase);
+                    encode_tone(audio_buffer, &current_time_ms, ROBOT_36_SEP_MS, 2300.0f, (float)sample_rate, &phase);
+                    encode_tone(audio_buffer, &current_time_ms, ROBOT_36_SEP_PORCH_MS, 1900.0f, (float)sample_rate, &phase);
                     for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cb + ycrcb_data[y*mode->width+2*x+1].cb + ycrcb_data[(y-1)*mode->width+2*x].cb + ycrcb_data[(y-1)*mode->width+2*x+1].cb) / 4;
-                    encode_component(audio_buffer, &current_time_ms, 44.0, mode->width/2, c_buf, (float)sample_rate, &phase);
+                    encode_component(audio_buffer, &current_time_ms, ROBOT_36_C_MS, mode->width/2, c_buf, (float)sample_rate, &phase);
                 }
             } else if (strcmp(mode->name, "r24") == 0) {
                 encode_tone(audio_buffer, &current_time_ms, ROBOT_24_SYNC_MS, 1200.0f, (float)sample_rate, &phase);
@@ -270,18 +270,18 @@ int main(int argc, char **argv) {
                 for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cb + ycrcb_data[y*mode->width+2*x+1].cb) / 2;
                 encode_component(audio_buffer, &current_time_ms, ROBOT_24_C_MS, mode->width/2, c_buf, (float)sample_rate, &phase);
             } else if (strcmp(mode->name, "r72") == 0) {
-                encode_tone(audio_buffer, &current_time_ms, 9.0, 1200.0f, (float)sample_rate, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 3.0, 1500.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_72_SYNC_MS, 1200.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_72_PORCH_MS, 1500.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
-                encode_component(audio_buffer, &current_time_ms, 138.0, mode->width, y_buf, (float)sample_rate, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 4.5, 1500.0f, (float)sample_rate, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, (float)sample_rate, &phase);
+                encode_component(audio_buffer, &current_time_ms, ROBOT_72_Y_MS, mode->width, y_buf, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_72_SEP_MS, 1500.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_72_SEP_PORCH_MS, 1900.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cr + ycrcb_data[y*mode->width+2*x+1].cr) / 2;
-                encode_component(audio_buffer, &current_time_ms, 69.0, mode->width/2, c_buf, (float)sample_rate, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 4.5, 2300.0f, (float)sample_rate, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, (float)sample_rate, &phase);
+                encode_component(audio_buffer, &current_time_ms, ROBOT_72_C_MS, mode->width/2, c_buf, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_72_SEP_MS, 2300.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_72_SEP_PORCH_MS, 1900.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cb + ycrcb_data[y*mode->width+2*x+1].cb) / 2;
-                encode_component(audio_buffer, &current_time_ms, 69.0, mode->width/2, c_buf, (float)sample_rate, &phase);
+                encode_component(audio_buffer, &current_time_ms, ROBOT_72_C_MS, mode->width/2, c_buf, (float)sample_rate, &phase);
             }
         } else if (mode->system == SYSTEM_ROBOT_BW) {
             encode_tone(audio_buffer, &current_time_ms, mode->sync_ms, 1200.0f, (float)sample_rate, &phase);

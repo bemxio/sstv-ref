@@ -181,7 +181,12 @@ int main(int argc, char **argv) {
     } else if (system == 2) {
         res = decode_robot_color(&samples[vis.start_sample], num_samples - vis.start_sample, (float)sample_rate, width, height, mode_short, image);
     } else if (system == 3) {
-        res = decode_robot_bw(&samples[vis.start_sample], num_samples - vis.start_sample, (float)sample_rate, width, height, color_ms, 0.0, image);
+        double sync_ms = 0;
+        if (strcmp(mode_short, "rb8") == 0) sync_ms = ROBOT_BW8_SYNC_MS;
+        else if (strcmp(mode_short, "rb12") == 0) sync_ms = ROBOT_BW12_SYNC_MS;
+        else if (strcmp(mode_short, "rb24") == 0) sync_ms = ROBOT_BW24_SYNC_MS;
+        else if (strcmp(mode_short, "rb36") == 0) sync_ms = ROBOT_BW36_SYNC_MS;
+        res = decode_robot_bw(&samples[vis.start_sample], num_samples - vis.start_sample, (float)sample_rate, width, height, color_ms, 0.0, sync_ms, image);
     } else if (system == 4) {
         res = decode_pd(&samples[vis.start_sample], num_samples - vis.start_sample, (float)sample_rate, width, height, color_ms, image);
     }

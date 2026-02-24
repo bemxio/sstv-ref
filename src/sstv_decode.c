@@ -160,23 +160,24 @@ int decode_robot_color(float *samples, int num_samples, float sample_rate, int w
 
     if (first_line_start_ms < 0) return 1;
 
-    double sync_ms, porch_ms, y_ms, c_ms, sep_ms = 0;
-    bool is_420 = false;
+    double sync_ms, porch_ms, y_ms, c_ms, sep_ms, sep_porch_ms = 0;
+    bool is_r36 = false, is_r72 = false, is_r12 = false, is_r24 = false;
 
     if (strcmp(mode_name, "r12") == 0) {
-        sync_ms = ROBOT_12_SYNC_MS; porch_ms = ROBOT_12_PORCH_MS; y_ms = ROBOT_12_Y_MS; c_ms = ROBOT_12_C_MS; is_420 = true;
+        sync_ms = ROBOT_12_SYNC_MS; porch_ms = ROBOT_12_PORCH_MS; y_ms = ROBOT_12_Y_MS; c_ms = ROBOT_12_C_MS; is_r12 = true;
     } else if (strcmp(mode_name, "r24") == 0) {
-        sync_ms = ROBOT_24_SYNC_MS; porch_ms = ROBOT_24_PORCH_MS; y_ms = ROBOT_24_Y_MS; c_ms = ROBOT_24_C_MS; sep_ms = ROBOT_24_SEP_MS;
+        sync_ms = ROBOT_24_SYNC_MS; porch_ms = ROBOT_24_PORCH_MS; y_ms = ROBOT_24_Y_MS; c_ms = ROBOT_24_C_MS; sep_ms = ROBOT_24_SEP_MS; is_r24 = true;
     } else if (strcmp(mode_name, "r36") == 0) {
-        sync_ms = 10.5; porch_ms = 4.5; y_ms = 90.0; c_ms = 45.0; is_420 = true;
+        sync_ms = ROBOT_36_SYNC_MS; porch_ms = ROBOT_36_PORCH_MS; y_ms = ROBOT_36_Y_MS; c_ms = ROBOT_36_C_MS; sep_ms = ROBOT_36_SEP_MS; sep_porch_ms = ROBOT_36_SEP_PORCH_MS; is_r36 = true;
     } else if (strcmp(mode_name, "r72") == 0) {
-        sync_ms = 12.0; porch_ms = 3.0; y_ms = 138.0; c_ms = 69.0; sep_ms = 4.5;
+        sync_ms = ROBOT_72_SYNC_MS; porch_ms = ROBOT_72_PORCH_MS; y_ms = ROBOT_72_Y_MS; c_ms = ROBOT_72_C_MS; sep_ms = ROBOT_72_SEP_MS; sep_porch_ms = ROBOT_72_SEP_PORCH_MS; is_r72 = true;
     } else return 1;
 
     double line_duration_ms;
-    if (is_420) line_duration_ms = sync_ms + porch_ms + y_ms + c_ms;
-    else if (strcmp(mode_name, "r24") == 0) line_duration_ms = sync_ms + porch_ms + y_ms + sep_ms + 2*c_ms;
-    else line_duration_ms = sync_ms + porch_ms + y_ms + 2*(4.5 + 1.5 + c_ms); // r72
+    if (is_r12) line_duration_ms = sync_ms + porch_ms + y_ms + c_ms;
+    else if (is_r24) line_duration_ms = sync_ms + porch_ms + y_ms + sep_ms + 2*c_ms;
+    else if (is_r36) line_duration_ms = sync_ms + porch_ms + y_ms + sep_ms + sep_porch_ms + c_ms;
+    else line_duration_ms = sync_ms + porch_ms + y_ms + 2*(sep_ms + sep_porch_ms + c_ms);
 
     unsigned char *y_buf = (unsigned char *)malloc(width);
     unsigned char *cb_buf = (unsigned char *)malloc(width);
@@ -193,7 +194,8 @@ int decode_robot_color(float *samples, int num_samples, float sample_rate, int w
         decode_component(samples, num_samples, sample_rate, t, y_ms, width, y_buf, 1);
         t += y_ms;
 
-        if (is_420) {
+        if (is_r12 || is_r36) {
+            t += sep_ms + sep_porch_ms;
             if (y % 2 == 0) decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cr_buf, 1);
             else decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cb_buf, 1);
             
@@ -203,7 +205,7 @@ int decode_robot_color(float *samples, int num_samples, float sample_rate, int w
                 out_image[(y * width + i) * 3 + 1] = rgb.g;
                 out_image[(y * width + i) * 3 + 2] = rgb.b;
             }
-        } else if (strcmp(mode_name, "r24") == 0) {
+        } else if (is_r24) {
             t += sep_ms;
             decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cr_buf, 1);
             t += c_ms;
@@ -215,9 +217,9 @@ int decode_robot_color(float *samples, int num_samples, float sample_rate, int w
                 out_image[(y * width + i) * 3 + 2] = rgb.b;
             }
         } else { // r72
-            t += 4.5 + 1.5;
+            t += sep_ms + sep_porch_ms;
             decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cr_buf, 1);
-            t += c_ms + 4.5 + 1.5;
+            t += c_ms + sep_ms + sep_porch_ms;
             decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cb_buf, 1);
             for (int i = 0; i < width; i++) {
                 RGB rgb = ycrcb_to_rgb(y_buf[i], cb_buf[i/2], cr_buf[i/2]);
@@ -232,7 +234,7 @@ int decode_robot_color(float *samples, int num_samples, float sample_rate, int w
     return 0;
 }
 
-int decode_robot_bw(float *samples, int num_samples, float sample_rate, int width, int height, double y_ms, double porch_ms, unsigned char *out_image) {
+int decode_robot_bw(float *samples, int num_samples, float sample_rate, int width, int height, double y_ms, double porch_ms, double sync_ms, unsigned char *out_image) {
     double first_line_start_ms = -1;
 
     int search_limit = (int)(0.050f * sample_rate);
@@ -247,7 +249,7 @@ int decode_robot_bw(float *samples, int num_samples, float sample_rate, int widt
 
     if (first_line_start_ms < 0) return 1;
 
-    double line_duration_ms = 12.0 + porch_ms + y_ms;
+    double line_duration_ms = sync_ms + porch_ms + y_ms;
 
     for (int y = 0; y < height; y++) {
         double line_sync_end_ms = first_line_start_ms + y * line_duration_ms;

@@ -36,7 +36,7 @@ int decode_robot_color(float *samples, int num_samples, float sample_rate, int w
 /**
  * Decodes Robot B&W SSTV signal from samples.
  */
-int decode_robot_bw(float *samples, int num_samples, float sample_rate, int width, int height, double y_ms, double porch_ms, unsigned char *out_image);
+int decode_robot_bw(float *samples, int num_samples, float sample_rate, int width, int height, double y_ms, double porch_ms, double sync_ms, unsigned char *out_image);
 
 /**
  * Decodes PD SSTV signal from samples.
