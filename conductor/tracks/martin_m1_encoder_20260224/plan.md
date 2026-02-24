@@ -2,7 +2,7 @@
 
 ## Phase 1: Project Setup and Build System
 - [x] Task: Write Tests for Build System bdc2ab4
-- [ ] Task: Implement Makefile for C project
+- [x] Task: Implement Makefile for C project ad674e5
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Project Setup and Build System' (Protocol in workflow.md)
 
 ## Phase 2: Core SSTV Encoding Logic (Martin M1)
