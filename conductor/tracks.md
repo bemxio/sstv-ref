@@ -4,5 +4,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Implement decoders for all the remaining supported formats (excluding Scottie DX).**
+- [x] **Track: Implement decoders for all the remaining supported formats (excluding Scottie DX).**
 *Link: [./tracks/remaining_decoders_20260224/](./tracks/remaining_decoders_20260224/)*
