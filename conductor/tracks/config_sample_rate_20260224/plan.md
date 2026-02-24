@@ -1,0 +1,19 @@
+# Implementation Plan - Configurable Output Sample Rate
+
+## Phase 1: Core Implementation [checkpoint: ]
+- [ ] Task: Update `src/main.c` to parse the `-s` command-line argument.
+- [ ] Task: Refactor the encoder to use a dynamic sample rate instead of a hardcoded constant.
+- [ ] Task: Implement validation for standard sample rates.
+- [ ] Task: Ensure all waveform and timing calculations correctly utilize the dynamic sample rate.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Core Implementation' (Protocol in workflow.md)
+
+## Phase 2: Testing and Validation [checkpoint: ]
+- [ ] Task: Write unit tests to verify sample rate validation logic.
+- [ ] Task: Write end-to-end tests to verify that generated WAV files have the correct sample rate header and duration.
+- [ ] Task: Verify that signals generated at 11025 Hz are decodable by the `sstv` tool.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Testing and Validation' (Protocol in workflow.md)
+
+## Phase 3: Documentation [checkpoint: ]
+- [ ] Task: Update the `README.md` with the new `-s` flag and the changed default sample rate.
+- [ ] Task: Update any other relevant documentation.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Documentation' (Protocol in workflow.md)
