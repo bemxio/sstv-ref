@@ -22,7 +22,7 @@ TEST_WAV_SRCS = tests/test_wav.c src/wav.c
 TEST_VIS_SRCS = tests/test_vis.c src/vis.c src/waveform.c
 TEST_SAMPLERATE_SRCS = tests/test_samplerate.c src/utils.c
 TEST_DSP_SRCS = tests/test_dsp.c src/dsp.c src/waveform.c
-TEST_VIS_DETECT_SRCS = tests/test_vis_detect.c src/sstv_decode.c src/dsp.c src/vis.c src/waveform.c
+TEST_VIS_DETECT_SRCS = tests/test_vis_detect.c src/sstv_decode.c src/dsp.c src/vis.c src/waveform.c src/color.c src/utils.c
 
 ENCODE_OBJS = $(ENCODE_SRCS:.c=.o)
 DECODE_OBJS = $(DECODE_SRCS:.c=.o)
