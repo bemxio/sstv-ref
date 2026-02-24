@@ -11,7 +11,7 @@
 - [x] Task: Write Tests for Waveform generation (Sine wave) 23fa605
 - [x] Task: Implement Waveform generation b8038e0
 - [x] Task: Write Tests for PPM Image parsing 9011abf
-- [ ] Task: Implement PPM Image parsing
+- [x] Task: Implement PPM Image parsing 7e7cdba
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Core SSTV Encoding Logic (Martin M1)' (Protocol in workflow.md)
 
 ## Phase 3: Integration and Audio Export
