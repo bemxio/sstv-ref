@@ -6,8 +6,8 @@
 - [x] Task: Update scripts/analyze_vis.py and scripts/plot_spectrogram.py 6c36974
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Documentation and Test Updates' (Protocol in workflow.md) 4a31fa8
 
-## Phase 2: Implementation and Verification
-- [ ] Task: Update src/vis.c with two 300ms leader pulses
-- [ ] Task: Run automated tests and verify fix
-- [ ] Task: Generate and inspect marked spectrogram
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Implementation and Verification' (Protocol in workflow.md)
+## Phase 2: Implementation and Verification [checkpoint: e669983]
+- [x] Task: Update src/vis.c with two 300ms leader pulses c1cbd6e
+- [x] Task: Run automated tests and verify fix 9c2cff3
+- [x] Task: Generate and inspect marked spectrogram
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Implementation and Verification' (Protocol in workflow.md) e669983
