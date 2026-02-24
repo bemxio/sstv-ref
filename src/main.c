@@ -6,6 +6,7 @@
 #include "ppm.h"
 #include "waveform.h"
 #include "wav.h"
+#include "vis.h"
 
 #define SAMPLE_RATE 44100.0f
 
@@ -33,7 +34,11 @@ int main(int argc, char **argv) {
 
     // Calculate timings
     int samples_per_line = (int)((MARTIN_M1_SYNC_MS + (4 * MARTIN_M1_GAP_MS) + (3 * MARTIN_M1_COLOR_DURATION_MS)) * SAMPLE_RATE / 1000.0);
-    int total_samples = samples_per_line * MARTIN_M1_HEIGHT;
+    int image_samples = samples_per_line * MARTIN_M1_HEIGHT;
+    
+    // VIS Header: 710ms
+    int vis_samples = (int)(710.0f * SAMPLE_RATE / 1000.0f);
+    int total_samples = vis_samples + image_samples;
 
     float *audio_buffer = (float *)calloc(total_samples, sizeof(float));
     if (!audio_buffer) {
@@ -44,6 +49,9 @@ int main(int argc, char **argv) {
 
     float phase = 0.0f;
     int current_sample = 0;
+
+    printf("Generating VIS header (Mode 44 - Martin M1)...\n");
+    current_sample += generate_vis_header(audio_buffer, 44, SAMPLE_RATE, &phase);
 
     printf("Encoding Martin M1 SSTV signal...\n");
 
