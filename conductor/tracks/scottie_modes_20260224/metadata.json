@@ -1,0 +1,8 @@
+{
+  "track_id": "scottie_modes_20260224",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-02-24T11:10:00Z",
+  "updated_at": "2026-02-24T11:10:00Z",
+  "description": "implement the Scottie modes (s1, s2, s3, s4). All scottie modes have horizontal resolution of 320. Add them to the generate_tests target."
+}
