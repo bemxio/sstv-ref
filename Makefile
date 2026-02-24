@@ -19,6 +19,11 @@ TEST_PPM_OBJS = $(TEST_PPM_SRCS:.c=.o)
 TEST_WAV_OBJS = $(TEST_WAV_SRCS:.c=.o)
 TEST_VIS_OBJS = $(TEST_VIS_SRCS:.c=.o)
 
+# Test configuration
+MODES = m1 m2 m3 m4
+TEST_OUTPUT_DIR = tests/output
+SSTV_DECODER = /usr/local/bin/sstv
+
 all: $(TARGET) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS)
 
 $(TARGET): $(OBJS)
@@ -45,4 +50,27 @@ $(TEST_VIS): $(TEST_VIS_OBJS)
 clean:
 	rm -f $(OBJS) $(TEST_TIMINGS_OBJS) $(TEST_WAVEFORM_OBJS) $(TEST_PPM_OBJS) $(TARGET) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM)
 
-.PHONY: all clean
+# End-to-End Verification
+generate-tests: $(TARGET)
+	@mkdir -p $(TEST_OUTPUT_DIR)
+	@for mode in $(MODES); do \
+		case $$mode in \
+			m1|m2) img="test_320x256.ppm" ;; \
+			m3|m4) img="test_320x128.ppm" ;; \
+		esac; \
+		echo "Testing mode: $$mode using inputs/$$img"; \
+		./$(TARGET) --mode $$mode inputs/$$img $(TEST_OUTPUT_DIR)/$$mode.wav; \
+		if [ "$$mode" = "m1" ] || [ "$$mode" = "m2" ]; then \
+			echo "  Decoding $$mode..."; \
+			script -q -c "$(SSTV_DECODER) -d $(TEST_OUTPUT_DIR)/$$mode.wav -o $(TEST_OUTPUT_DIR)/$$mode.png" /dev/null > $(TEST_OUTPUT_DIR)/$$mode.log 2>&1 || \
+			(echo "  Decoding $$mode FAILED (check $(TEST_OUTPUT_DIR)/$$mode.log)" && exit 1); \
+		else \
+			echo "  Skipping decode for $$mode (unsupported by decoder tool)"; \
+		fi; \
+	done
+	@echo "All tests completed successfully."
+
+clean-tests:
+	rm -rf $(TEST_OUTPUT_DIR)/*
+
+.PHONY: all clean generate-tests clean-tests
