@@ -46,7 +46,7 @@ clean:
 	rm -f $(OBJS) $(TEST_TIMINGS_OBJS) $(TEST_WAVEFORM_OBJS) $(TEST_PPM_OBJS) $(TARGET) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS)
 
 # Test configuration
-MODES = m1 m2 m3 m4 s1 s2 s3 s4 r12 r24 r36 r72
+MODES = m1 m2 m3 m4 s1 s2 s3 s4 r12 r24 r36 r72 rb8 rb12 rb24 rb36
 TEST_OUTPUT_DIR = tests/output
 SSTV_DECODER = /usr/local/bin/sstv
 
@@ -57,8 +57,8 @@ generate-tests: $(TARGET)
 		case $$mode in \
 			m1|m2|s1|s2) img="test_320x256.ppm" ;; \
 			m3|m4|s3|s4) img="test_320x128.ppm" ;; \
-			r12|r24) img="test_160x120.ppm" ;; \
-			r36|r72) img="test_320x240.ppm" ;; \
+			r12|r24|rb8|rb12) img="test_160x120.ppm" ;; \
+			r36|r72|rb24|rb36) img="test_320x240.ppm" ;; \
 		esac; \
 		echo "Testing mode: $$mode using inputs/$$img"; \
 		./$(TARGET) --mode $$mode inputs/$$img $(TEST_OUTPUT_DIR)/$$mode.wav; \
