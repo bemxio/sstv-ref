@@ -4,5 +4,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Implement Vanilla C Martin M1 Encoder and Make Build System**
+- [x] **Track: Implement Vanilla C Martin M1 Encoder and Make Build System**
   *Link: [./tracks/martin_m1_encoder_20260224/](./tracks/martin_m1_encoder_20260224/)*
