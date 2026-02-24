@@ -8,8 +8,9 @@ TEST_PPM = tests/test_ppm
 TEST_WAV = tests/test_wav
 TEST_VIS = tests/test_vis
 TEST_SAMPLERATE = tests/test_samplerate
+TEST_DSP = tests/test_dsp
 
-COMMON_SRCS = src/waveform.c src/ppm.c src/wav.c src/vis.c src/color.c src/utils.c
+COMMON_SRCS = src/waveform.c src/ppm.c src/wav.c src/vis.c src/color.c src/utils.c src/dsp.c
 ENCODE_SRCS = src/main.c $(COMMON_SRCS)
 DECODE_SRCS = src/decode_main.c $(COMMON_SRCS)
 
@@ -19,6 +20,7 @@ TEST_PPM_SRCS = tests/test_ppm.c src/ppm.c
 TEST_WAV_SRCS = tests/test_wav.c src/wav.c
 TEST_VIS_SRCS = tests/test_vis.c src/vis.c src/waveform.c
 TEST_SAMPLERATE_SRCS = tests/test_samplerate.c src/utils.c
+TEST_DSP_SRCS = tests/test_dsp.c src/dsp.c src/waveform.c
 
 ENCODE_OBJS = $(ENCODE_SRCS:.c=.o)
 DECODE_OBJS = $(DECODE_SRCS:.c=.o)
@@ -28,8 +30,9 @@ TEST_PPM_OBJS = $(TEST_PPM_SRCS:.c=.o)
 TEST_WAV_OBJS = $(TEST_WAV_SRCS:.c=.o)
 TEST_VIS_OBJS = $(TEST_VIS_SRCS:.c=.o)
 TEST_SAMPLERATE_OBJS = $(TEST_SAMPLERATE_SRCS:.c=.o)
+TEST_DSP_OBJS = $(TEST_DSP_SRCS:.c=.o)
 
-all: $(TARGET_ENCODE) $(TARGET_DECODE) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS) $(TEST_SAMPLERATE)
+all: $(TARGET_ENCODE) $(TARGET_DECODE) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS) $(TEST_SAMPLERATE) $(TEST_DSP)
 
 $(TARGET_ENCODE): $(ENCODE_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ -lm
@@ -55,11 +58,14 @@ $(TEST_VIS): $(TEST_VIS_OBJS)
 $(TEST_SAMPLERATE): $(TEST_SAMPLERATE_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ -lm
 
+$(TEST_DSP): $(TEST_DSP_OBJS)
+	$(CC) $(CFLAGS) -o $@ $^ -lm
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
-	rm -f src/*.o tests/*.o $(TARGET_ENCODE) $(TARGET_DECODE) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS) $(TEST_SAMPLERATE)
+	rm -f src/*.o tests/*.o $(TARGET_ENCODE) $(TARGET_DECODE) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS) $(TEST_SAMPLERATE) $(TEST_DSP)
 
 # Test configuration
 MODES = m1 m2 m3 m4 s1 s2 s3 s4 r12 r24 r36 r72 rb8 rb12 rb24 rb36 pd50 pd90 pd120 pd160 pd180 pd240
