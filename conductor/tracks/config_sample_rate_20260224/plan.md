@@ -13,7 +13,7 @@
 - [x] Task: Verify that signals generated at 11025 Hz are decodable by the `sstv` tool. 7790126
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Testing and Validation' (Protocol in workflow.md) 7790126
 
-## Phase 3: Documentation [checkpoint: ]
-- [ ] Task: Update the `README.md` with the new `-s` flag and the changed default sample rate.
-- [ ] Task: Update any other relevant documentation.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Documentation' (Protocol in workflow.md)
+## Phase 3: Documentation [checkpoint: 378d76f]
+- [x] Task: Update the `README.md` with the new `-s` flag and the changed default sample rate. 378d76f
+- [x] Task: Update any other relevant documentation. 378d76f
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Documentation' (Protocol in workflow.md) 378d76f
