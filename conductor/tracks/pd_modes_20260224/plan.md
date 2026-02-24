@@ -18,7 +18,10 @@
 - [x] Task: Run `make generate-tests` and verify all modes (Martin, Scottie, Robot, PD) pass.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Integration and Build System' (Protocol in workflow.md)
 
-## Phase 4: Documentation [checkpoint: ]
-- [ ] Task: Update `docs/supported.md` with implementation status for PD modes.
-- [ ] Task: Update `README.md` with PD usage examples.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Documentation' (Protocol in workflow.md)
+## Phase 4: Documentation [checkpoint: d790cd5]
+- [x] Task: Update `docs/supported.md` with implementation status for PD modes.
+- [x] Task: Update `README.md` with PD usage examples.
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Documentation' (Protocol in workflow.md)
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions d88f082
