@@ -30,10 +30,10 @@ This project focuses on providing high-quality support for the most common SSTV 
 ## Robot Modes (Black & White)
 | Mode | Resolution | VIS Code (G) | Status |
 | :--- | :--- | :--- | :--- |
-| Robot B&W 8 | 160 x 120 | 2 | Planned |
-| Robot B&W 12 | 160 x 120 | 6 | Planned |
-| Robot B&W 24 | 320 x 240 | 10 | Planned |
-| Robot B&W 36 | 320 x 240 | 14 | Planned |
+| Robot B&W 8 | 160 x 120 | 2 | Implemented |
+| Robot B&W 12 | 160 x 120 | 6 | Implemented |
+| Robot B&W 24 | 320 x 240 | 10 | Implemented |
+| Robot B&W 36 | 320 x 240 | 14 | Implemented |
 
 ## PD Modes
 | Mode | Resolution | Color Info | VIS Code | Status |
