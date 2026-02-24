@@ -2,6 +2,7 @@
 #define SSTV_DECODE_H
 
 #include <stdbool.h>
+#include "color.h"
 
 /**
  * Result of VIS detection.
@@ -14,21 +15,32 @@ typedef struct {
 
 /**
  * Searches for a valid SSTV VIS header in the sample buffer.
- * @param samples Input samples.
- * @param num_samples Total number of samples.
- * @param sample_rate Audio sample rate.
- * @return VISResult containing detection status and mode details.
  */
 VISResult find_vis_header(float *samples, int num_samples, float sample_rate);
 
 /**
- * Decodes Martin M1 SSTV signal from samples.
- * @param samples Audio samples starting AFTER VIS header.
- * @param num_samples Remaining number of samples.
- * @param sample_rate Audio sample rate.
- * @param out_image Buffer to store RGB pixel data (320x256*3).
- * @return 0 on success, non-zero on error.
+ * Decodes Martin SSTV signal from samples.
  */
-int decode_martin_m1(float *samples, int num_samples, float sample_rate, unsigned char *out_image);
+int decode_martin(float *samples, int num_samples, float sample_rate, int width, int height, double color_ms, unsigned char *out_image);
+
+/**
+ * Decodes Scottie SSTV signal from samples.
+ */
+int decode_scottie(float *samples, int num_samples, float sample_rate, int width, int height, double color_ms, unsigned char *out_image);
+
+/**
+ * Decodes Robot Color SSTV signal from samples.
+ */
+int decode_robot_color(float *samples, int num_samples, float sample_rate, int width, int height, const char *mode_name, unsigned char *out_image);
+
+/**
+ * Decodes Robot B&W SSTV signal from samples.
+ */
+int decode_robot_bw(float *samples, int num_samples, float sample_rate, int width, int height, double y_ms, double porch_ms, unsigned char *out_image);
+
+/**
+ * Decodes PD SSTV signal from samples.
+ */
+int decode_pd(float *samples, int num_samples, float sample_rate, int width, int height, double component_ms, unsigned char *out_image);
 
 #endif // SSTV_DECODE_H

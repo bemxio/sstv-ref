@@ -105,7 +105,26 @@ generate-tests: $(TARGET_ENCODE)
 	done
 	@echo "All tests completed successfully."
 
+# Decoder Verification using our own decoder
+test-decode: $(TARGET_ENCODE) $(TARGET_DECODE)
+	@mkdir -p $(TEST_OUTPUT_DIR)
+	@for mode in m1 m2 m3 m4 s1 s2 s3 s4 r12 r24 r36 r72 rb8 rb12 rb24 rb36 pd50 pd90 pd120 pd160 pd180 pd240; do \
+		case $$mode in \
+			m1|m2|s1|s2) img="test_320x256.ppm" ;; \
+			m3|m4|s3|s4) img="test_320x128.ppm" ;; \
+			r12|r24|rb8|rb12) img="test_160x120.ppm" ;; \
+			r36|r72|rb24|rb36|pd50|pd90) img="test_320x240.ppm" ;; \
+			pd120|pd180|pd240) img="test_640x480.ppm" ;; \
+			pd160) img="test_512x384.ppm" ;; \
+		esac; \
+		echo "Testing decoder for mode: $$mode"; \
+		./$(TARGET_ENCODE) --mode $$mode inputs/$$img $(TEST_OUTPUT_DIR)/$$mode.wav; \
+		./$(TARGET_DECODE) $(TEST_OUTPUT_DIR)/$$mode.wav; \
+		mv $${mode}.ppm $(TEST_OUTPUT_DIR)/$${mode}_decoded.ppm; \
+		ls -l $(TEST_OUTPUT_DIR)/$${mode}_decoded.ppm; \
+	done
+
 clean-tests:
 	rm -rf $(TEST_OUTPUT_DIR)/*
 
-.PHONY: all clean generate-tests clean-tests
+.PHONY: all clean generate-tests clean-tests test-decode

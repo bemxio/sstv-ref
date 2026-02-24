@@ -1,9 +1,14 @@
 #include "sstv_decode.h"
 #include "dsp.h"
 #include "martin_modes.h"
+#include "scottie_modes.h"
+#include "robot_modes.h"
+#include "robot_bw_modes.h"
+#include "pd_modes.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 
 VISResult find_vis_header(float *samples, int num_samples, float sample_rate) {
     VISResult result = {false, -1, 0};
@@ -33,7 +38,7 @@ VISResult find_vis_header(float *samples, int num_samples, float sample_rate) {
                         }
                     }
                     
-                    if (possible && mode_id > 0) {
+                    if (possible) {
                         result.found = true;
                         result.mode_id = mode_id;
                         result.start_sample = j + 10 * (int)(0.030f * sample_rate); // After stop bit
@@ -67,21 +72,15 @@ void decode_component(float *samples, int num_samples, float sample_rate, double
     }
 }
 
-int decode_martin_m1(float *samples, int num_samples, float sample_rate, unsigned char *out_image) {
-    int width = MARTIN_M1_WIDTH;
-    int height = MARTIN_M1_HEIGHT;
+int decode_martin(float *samples, int num_samples, float sample_rate, int width, int height, double color_ms, unsigned char *out_image) {
     double first_gap_start_ms = -1;
 
-    // 1. Find the first 1200 -> 1500 transition (End of Sync / Start of Gap)
-    // The VIS header ends exactly at the start of the first sync pulse.
-    // Sync pulse is 4.862ms. We search around there.
     int search_limit = (int)(0.050f * sample_rate);
     for (int i = 0; i < search_limit && i < num_samples - (int)(0.005f * sample_rate); i++) {
         float f1 = estimate_frequency(&samples[i], (int)(0.002f * sample_rate), sample_rate);
         float f2 = estimate_frequency(&samples[i + (int)(0.002f * sample_rate)], (int)(0.002f * sample_rate), sample_rate);
         
         if (f1 < 1350.0f && f2 > 1350.0f) {
-            // Found approximate transition, refine to exact sample
             for (int j = i; j < i + (int)(0.002f * sample_rate); j++) {
                 float fj = estimate_frequency(&samples[j], (int)(0.001f * sample_rate), sample_rate);
                 if (fj > 1350.0f) {
@@ -93,32 +92,230 @@ int decode_martin_m1(float *samples, int num_samples, float sample_rate, unsigne
         }
     }
 
-    if (first_gap_start_ms < 0) {
-        fprintf(stderr, "Error: Could not find initial Martin M1 sync transition.\n");
-        return 1;
-    }
+    if (first_gap_start_ms < 0) return 1;
 
-    // Martin M1 line duration is exactly 446.446ms
-    double line_duration_ms = MARTIN_SYNC_MS + (4 * MARTIN_GAP_MS) + (3 * MARTIN_M1_COLOR_MS);
+    double line_duration_ms = MARTIN_SYNC_MS + (4 * MARTIN_GAP_MS) + (3 * color_ms);
 
     for (int y = 0; y < height; y++) {
         double line_sync_end_ms = first_gap_start_ms + y * line_duration_ms;
         double t = line_sync_end_ms;
         
-        // Martin M1 Sequence after Sync End: Gap -> G -> Gap -> B -> Gap -> R -> Gap
-        
-        // Green
         t += MARTIN_GAP_MS;
-        decode_component(samples, num_samples, sample_rate, t, MARTIN_M1_COLOR_MS, width, &out_image[(y * width) * 3 + 1], 3);
-        t += MARTIN_M1_COLOR_MS + MARTIN_GAP_MS;
+        decode_component(samples, num_samples, sample_rate, t, color_ms, width, &out_image[(y * width) * 3 + 1], 3);
+        t += color_ms + MARTIN_GAP_MS;
 
-        // Blue
-        decode_component(samples, num_samples, sample_rate, t, MARTIN_M1_COLOR_MS, width, &out_image[(y * width) * 3 + 2], 3);
-        t += MARTIN_M1_COLOR_MS + MARTIN_GAP_MS;
+        decode_component(samples, num_samples, sample_rate, t, color_ms, width, &out_image[(y * width) * 3 + 2], 3);
+        t += color_ms + MARTIN_GAP_MS;
 
-        // Red
-        decode_component(samples, num_samples, sample_rate, t, MARTIN_M1_COLOR_MS, width, &out_image[(y * width) * 3 + 0], 3);
+        decode_component(samples, num_samples, sample_rate, t, color_ms, width, &out_image[(y * width) * 3 + 0], 3);
     }
 
+    return 0;
+}
+
+int decode_scottie(float *samples, int num_samples, float sample_rate, int width, int height, double color_ms, unsigned char *out_image) {
+    double first_line_start_ms = -1;
+
+    int search_limit = (int)(0.050f * sample_rate);
+    for (int i = 0; i < search_limit && i < num_samples - (int)(0.005f * sample_rate); i++) {
+        float f = estimate_frequency(&samples[i], (int)(0.002f * sample_rate), sample_rate);
+        if (fabs(f - 1500.0f) < 50.0f) {
+            first_line_start_ms = (i * 1000.0) / sample_rate;
+            break;
+        }
+    }
+
+    if (first_line_start_ms < 0) return 1;
+
+    double line_duration_ms = SCOTTIE_SYNC_MS + (3 * SCOTTIE_GAP_MS) + (3 * color_ms);
+
+    for (int y = 0; y < height; y++) {
+        double t = first_line_start_ms + y * line_duration_ms;
+        
+        t += SCOTTIE_GAP_MS;
+        decode_component(samples, num_samples, sample_rate, t, color_ms, width, &out_image[(y * width) * 3 + 1], 3); // G
+        t += color_ms + SCOTTIE_GAP_MS;
+
+        decode_component(samples, num_samples, sample_rate, t, color_ms, width, &out_image[(y * width) * 3 + 2], 3); // B
+        t += color_ms + SCOTTIE_SYNC_MS + SCOTTIE_GAP_MS;
+
+        decode_component(samples, num_samples, sample_rate, t, color_ms, width, &out_image[(y * width) * 3 + 0], 3); // R
+    }
+
+    return 0;
+}
+
+int decode_robot_color(float *samples, int num_samples, float sample_rate, int width, int height, const char *mode_name, unsigned char *out_image) {
+    double first_line_start_ms = -1;
+
+    int search_limit = (int)(0.050f * sample_rate);
+    for (int i = 0; i < search_limit && i < num_samples - (int)(0.010f * sample_rate); i++) {
+        float f1 = estimate_frequency(&samples[i], (int)(0.002f * sample_rate), sample_rate);
+        float f2 = estimate_frequency(&samples[i + (int)(0.005f * sample_rate)], (int)(0.002f * sample_rate), sample_rate);
+        if (f1 < 1350.0f && f2 > 1350.0f) {
+            first_line_start_ms = ((i + (int)(0.005f * sample_rate)) * 1000.0) / sample_rate; // End of sync
+            break;
+        }
+    }
+
+    if (first_line_start_ms < 0) return 1;
+
+    double sync_ms, porch_ms, y_ms, c_ms, sep_ms = 0;
+    bool is_420 = false;
+
+    if (strcmp(mode_name, "r12") == 0) {
+        sync_ms = ROBOT_12_SYNC_MS; porch_ms = ROBOT_12_PORCH_MS; y_ms = ROBOT_12_Y_MS; c_ms = ROBOT_12_C_MS; is_420 = true;
+    } else if (strcmp(mode_name, "r24") == 0) {
+        sync_ms = ROBOT_24_SYNC_MS; porch_ms = ROBOT_24_PORCH_MS; y_ms = ROBOT_24_Y_MS; c_ms = ROBOT_24_C_MS; sep_ms = ROBOT_24_SEP_MS;
+    } else if (strcmp(mode_name, "r36") == 0) {
+        sync_ms = 10.5; porch_ms = 4.5; y_ms = 90.0; c_ms = 45.0; is_420 = true;
+    } else if (strcmp(mode_name, "r72") == 0) {
+        sync_ms = 12.0; porch_ms = 3.0; y_ms = 138.0; c_ms = 69.0; sep_ms = 4.5;
+    } else return 1;
+
+    double line_duration_ms;
+    if (is_420) line_duration_ms = sync_ms + porch_ms + y_ms + c_ms;
+    else if (strcmp(mode_name, "r24") == 0) line_duration_ms = sync_ms + porch_ms + y_ms + sep_ms + 2*c_ms;
+    else line_duration_ms = sync_ms + porch_ms + y_ms + 2*(4.5 + 1.5 + c_ms); // r72
+
+    unsigned char *y_buf = (unsigned char *)malloc(width);
+    unsigned char *cb_buf = (unsigned char *)malloc(width);
+    unsigned char *cr_buf = (unsigned char *)malloc(width);
+
+    memset(cb_buf, 128, width);
+    memset(cr_buf, 128, width);
+
+    for (int y = 0; y < height; y++) {
+        double line_sync_end_ms = first_line_start_ms + y * line_duration_ms;
+        double t = line_sync_end_ms;
+        
+        t += porch_ms;
+        decode_component(samples, num_samples, sample_rate, t, y_ms, width, y_buf, 1);
+        t += y_ms;
+
+        if (is_420) {
+            if (y % 2 == 0) decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cr_buf, 1);
+            else decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cb_buf, 1);
+            
+            for (int i = 0; i < width; i++) {
+                RGB rgb = ycrcb_to_rgb(y_buf[i], cb_buf[i/2], cr_buf[i/2]);
+                out_image[(y * width + i) * 3 + 0] = rgb.r;
+                out_image[(y * width + i) * 3 + 1] = rgb.g;
+                out_image[(y * width + i) * 3 + 2] = rgb.b;
+            }
+        } else if (strcmp(mode_name, "r24") == 0) {
+            t += sep_ms;
+            decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cr_buf, 1);
+            t += c_ms;
+            decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cb_buf, 1);
+            for (int i = 0; i < width; i++) {
+                RGB rgb = ycrcb_to_rgb(y_buf[i], cb_buf[i/2], cr_buf[i/2]);
+                out_image[(y * width + i) * 3 + 0] = rgb.r;
+                out_image[(y * width + i) * 3 + 1] = rgb.g;
+                out_image[(y * width + i) * 3 + 2] = rgb.b;
+            }
+        } else { // r72
+            t += 4.5 + 1.5;
+            decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cr_buf, 1);
+            t += c_ms + 4.5 + 1.5;
+            decode_component(samples, num_samples, sample_rate, t, c_ms, width/2, cb_buf, 1);
+            for (int i = 0; i < width; i++) {
+                RGB rgb = ycrcb_to_rgb(y_buf[i], cb_buf[i/2], cr_buf[i/2]);
+                out_image[(y * width + i) * 3 + 0] = rgb.r;
+                out_image[(y * width + i) * 3 + 1] = rgb.g;
+                out_image[(y * width + i) * 3 + 2] = rgb.b;
+            }
+        }
+    }
+
+    free(y_buf); free(cb_buf); free(cr_buf);
+    return 0;
+}
+
+int decode_robot_bw(float *samples, int num_samples, float sample_rate, int width, int height, double y_ms, double porch_ms, unsigned char *out_image) {
+    double first_line_start_ms = -1;
+
+    int search_limit = (int)(0.050f * sample_rate);
+    for (int i = 0; i < search_limit && i < num_samples - (int)(0.010f * sample_rate); i++) {
+        float f1 = estimate_frequency(&samples[i], (int)(0.002f * sample_rate), sample_rate);
+        float f2 = estimate_frequency(&samples[i + (int)(0.005f * sample_rate)], (int)(0.002f * sample_rate), sample_rate);
+        if (f1 < 1350.0f && f2 > 1350.0f) {
+            first_line_start_ms = ((i + (int)(0.005f * sample_rate)) * 1000.0) / sample_rate; // End of sync
+            break;
+        }
+    }
+
+    if (first_line_start_ms < 0) return 1;
+
+    double line_duration_ms = 12.0 + porch_ms + y_ms;
+
+    for (int y = 0; y < height; y++) {
+        double line_sync_end_ms = first_line_start_ms + y * line_duration_ms;
+        double t = line_sync_end_ms + porch_ms;
+        
+        unsigned char *y_buf = (unsigned char *)malloc(width);
+        decode_component(samples, num_samples, sample_rate, t, y_ms, width, y_buf, 1);
+        
+        for (int i = 0; i < width; i++) {
+            out_image[(y * width + i) * 3 + 0] = y_buf[i];
+            out_image[(y * width + i) * 3 + 1] = y_buf[i];
+            out_image[(y * width + i) * 3 + 2] = y_buf[i];
+        }
+        free(y_buf);
+    }
+
+    return 0;
+}
+
+int decode_pd(float *samples, int num_samples, float sample_rate, int width, int height, double component_ms, unsigned char *out_image) {
+    double first_gap_start_ms = -1;
+
+    // PD starts with a 20ms Sync (1200Hz) then a 2.08ms Gap (1500Hz)
+    int search_limit = (int)(0.100f * sample_rate);
+    for (int i = 0; i < search_limit && i < num_samples - (int)(0.025f * sample_rate); i++) {
+        float f1 = estimate_frequency(&samples[i], (int)(0.010f * sample_rate), sample_rate);
+        float f2 = estimate_frequency(&samples[i + (int)(0.020f * sample_rate)], (int)(0.002f * sample_rate), sample_rate);
+        if (f1 < 1350.0f && f2 > 1350.0f) {
+            first_gap_start_ms = ((i + (int)(0.020f * sample_rate)) * 1000.0) / sample_rate; // Start of gap
+            break;
+        }
+    }
+
+    if (first_gap_start_ms < 0) return 1;
+
+    double line_duration_ms = PD_SYNC_MS + PD_GAP_MS + (4 * component_ms);
+
+    unsigned char *y1_buf = (unsigned char *)malloc(width);
+    unsigned char *y2_buf = (unsigned char *)malloc(width);
+    unsigned char *cb_buf = (unsigned char *)malloc(width);
+    unsigned char *cr_buf = (unsigned char *)malloc(width);
+
+    for (int y = 0; y < height; y += 2) {
+        double line_sync_end_ms = first_gap_start_ms + (y / 2) * line_duration_ms;
+        double t = line_sync_end_ms;
+        
+        t += PD_GAP_MS;
+        decode_component(samples, num_samples, sample_rate, t, component_ms, width, y1_buf, 1);
+        t += component_ms;
+        decode_component(samples, num_samples, sample_rate, t, component_ms, width, cr_buf, 1);
+        t += component_ms;
+        decode_component(samples, num_samples, sample_rate, t, component_ms, width, cb_buf, 1);
+        t += component_ms;
+        decode_component(samples, num_samples, sample_rate, t, component_ms, width, y2_buf, 1);
+
+        for (int i = 0; i < width; i++) {
+            RGB rgb1 = ycrcb_to_rgb(y1_buf[i], cb_buf[i], cr_buf[i]);
+            out_image[(y * width + i) * 3 + 0] = rgb1.r;
+            out_image[(y * width + i) * 3 + 1] = rgb1.g;
+            out_image[(y * width + i) * 3 + 2] = rgb1.b;
+
+            RGB rgb2 = ycrcb_to_rgb(y2_buf[i], cb_buf[i], cr_buf[i]);
+            out_image[((y + 1) * width + i) * 3 + 0] = rgb2.r;
+            out_image[((y + 1) * width + i) * 3 + 1] = rgb2.g;
+            out_image[((y + 1) * width + i) * 3 + 2] = rgb2.b;
+        }
+    }
+
+    free(y1_buf); free(y2_buf); free(cb_buf); free(cr_buf);
     return 0;
 }

@@ -19,3 +19,20 @@ YCrCb rgb_to_ycrcb(unsigned char r, unsigned char g, unsigned char b) {
     res.cr = (unsigned char)cr;
     return res;
 }
+
+RGB ycrcb_to_rgb(unsigned char y, unsigned char cb, unsigned char cr) {
+    RGB res;
+    // ITU-R BT.601
+    float r = y + 1.402f * (cr - 128.0f);
+    float g = y - 0.344136f * (cb - 128.0f) - 0.714136f * (cr - 128.0f);
+    float b = y + 1.772f * (cb - 128.0f);
+
+    if (r < 0) r = 0; if (r > 255) r = 255;
+    if (g < 0) g = 0; if (g > 255) g = 255;
+    if (b < 0) b = 0; if (b > 255) b = 255;
+
+    res.r = (unsigned char)r;
+    res.g = (unsigned char)g;
+    res.b = (unsigned char)b;
+    return res;
+}

@@ -9,4 +9,12 @@ typedef struct {
 
 YCrCb rgb_to_ycrcb(unsigned char r, unsigned char g, unsigned char b);
 
+typedef struct {
+    unsigned char r;
+    unsigned char g;
+    unsigned char b;
+} RGB;
+
+RGB ycrcb_to_rgb(unsigned char y, unsigned char cb, unsigned char cr);
+
 #endif // COLOR_H
