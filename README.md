@@ -5,13 +5,30 @@ slow scan television formats which are in use in amateur radio. They are the cre
 of Mark VandeWettering (K6HX) with help from various AI coding agents, primarily 
 Gemini CLI.
 
-## Modes supported
-
-- Martin M
-- Scottie S1, S2, and S3
-- Robot 24, Robot 36, and Robot 72
-- PD Modes
-
 ## Description
 
-This is a work in progress, which will proceed in stages.
+This project provides high-quality CLI tools for encoding images into SSTV audio signals.
+The implementation focuses on precise timing and adherence to specifications.
+
+## Usage
+
+Compile the encoder:
+```bash
+make
+```
+
+Encode an image:
+```bash
+./sstv_encode --mode m1 input.ppm output.wav
+```
+
+Supported modes for `--mode`: `m1`, `m2`, `m3`, `m4` (Martin modes).
+
+## Modes supported
+
+- **Martin:** M1, M2, M3, M4 (Implemented)
+- **Scottie:** S1, S2, and S3 (Planned)
+- **Robot:** 24, 36, and 72 (Planned)
+- **PD Modes:** Various (Planned)
+
+Full list of modes and their status can be found in [docs/supported.md](docs/supported.md).

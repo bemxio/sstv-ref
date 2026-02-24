@@ -61,8 +61,10 @@ def main():
     # Resolutions for color modes (PPM)
     # Refined based on updated supported.md
     color_resolutions = [
-        (320, 256), # Martin M1, M2, Scottie S1, S2, DX
-        (320, 128), # Martin M3, M4, Scottie S3, S4
+        (320, 256), # Martin M1, Scottie S1, Scottie DX
+        (160, 256), # Martin M2, Scottie S2
+        (320, 128), # Martin M3, Scottie S3
+        (160, 128), # Martin M4, Scottie S4
         (160, 120), # Robot Color 12, 24
         (320, 240), # Robot Color 36, 72, PD-50, PD-90
         (640, 480), # PD-120, PD-180, PD-240
