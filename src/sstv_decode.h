@@ -21,4 +21,14 @@ typedef struct {
  */
 VISResult find_vis_header(float *samples, int num_samples, float sample_rate);
 
+/**
+ * Decodes Martin M1 SSTV signal from samples.
+ * @param samples Audio samples starting AFTER VIS header.
+ * @param num_samples Remaining number of samples.
+ * @param sample_rate Audio sample rate.
+ * @param out_image Buffer to store RGB pixel data (320x256*3).
+ * @return 0 on success, non-zero on error.
+ */
+int decode_martin_m1(float *samples, int num_samples, float sample_rate, unsigned char *out_image);
+
 #endif // SSTV_DECODE_H
