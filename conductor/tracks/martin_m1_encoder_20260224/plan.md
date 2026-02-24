@@ -14,9 +14,12 @@
 - [x] Task: Implement PPM Image parsing 7e7cdba
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Core SSTV Encoding Logic (Martin M1)' (Protocol in workflow.md) 8dbab5d
 
-## Phase 3: Integration and Audio Export
+## Phase 3: Integration and Audio Export [checkpoint: 8dbab5d]
 - [x] Task: Write Tests for WAV file export d296a6e
 - [x] Task: Implement WAV file export e7d5929
 - [x] Task: Write Tests for Main CLI application a96b486
 - [x] Task: Implement Main CLI application combining image parsing, encoding, and WAV export 8f09480
+- [x] Task: Write Tests for VIS Header generation d429303
+- [ ] Task: Implement VIS Header generation
+- [ ] Task: Integrate VIS Header into Main CLI application
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration and Audio Export' (Protocol in workflow.md)
