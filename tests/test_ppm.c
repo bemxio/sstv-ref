@@ -4,8 +4,7 @@
 #include "../src/ppm.h"
 
 int main() {
-    printf("Testing PPM parsing...
-");
+    printf("Testing PPM parsing...\n");
 
     int width, height;
     unsigned char *data = NULL;
@@ -20,7 +19,6 @@ int main() {
     // For now, just check if we can free it
     free(data);
 
-    printf("PPM parsing tests PASSED
-");
+    printf("PPM parsing tests PASSED\n");
     return 0;
 }

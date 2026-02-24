@@ -4,10 +4,10 @@ TARGET = sstv_encode
 TEST_TIMINGS = tests/test_timings
 TEST_WAVEFORM = tests/test_waveform
 TEST_PPM = tests/test_ppm
-SRCS = src/main.c src/waveform.c
+SRCS = src/main.c src/waveform.c src/ppm.c
 TEST_TIMINGS_SRCS = tests/test_timings.c
 TEST_WAVEFORM_SRCS = tests/test_waveform.c src/waveform.c
-TEST_PPM_SRCS = tests/test_ppm.c
+TEST_PPM_SRCS = tests/test_ppm.c src/ppm.c
 OBJS = $(SRCS:.c=.o)
 TEST_TIMINGS_OBJS = $(TEST_TIMINGS_SRCS:.c=.o)
 TEST_WAVEFORM_OBJS = $(TEST_WAVEFORM_SRCS:.c=.o)
