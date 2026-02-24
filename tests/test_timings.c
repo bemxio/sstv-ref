@@ -1,30 +1,41 @@
 #include <stdio.h>
 #include <assert.h>
 #include <math.h>
-#include "../src/martin_m1.h"
+#include "../src/martin_modes.h"
 
 int main() {
-    printf("Testing Martin M1 timing constants...\n");
+    printf("Testing Martin timing constants...\n");
 
-    // Check constants exist and have correct values (within small epsilon)
     const double epsilon = 0.00001;
 
-    assert(fabs(MARTIN_M1_SYNC_MS - 4.862) < epsilon);
-    assert(fabs(MARTIN_M1_GAP_MS - 0.572) < epsilon);
-    assert(fabs(MARTIN_M1_PIXEL_DURATION_MS - (146.432 / 320.0)) < epsilon);
-    
-    // Total line duration check
-    double total_line_ms = MARTIN_M1_SYNC_MS + 
-                          MARTIN_M1_GAP_MS + 
-                          (MARTIN_M1_PIXEL_DURATION_MS * 320.0) + // Green
-                          MARTIN_M1_GAP_MS + 
-                          (MARTIN_M1_PIXEL_DURATION_MS * 320.0) + // Blue
-                          MARTIN_M1_GAP_MS + 
-                          (MARTIN_M1_PIXEL_DURATION_MS * 320.0) + // Red
-                          MARTIN_M1_GAP_MS;
+    // Common
+    assert(fabs(MARTIN_SYNC_MS - 4.862) < epsilon);
+    assert(fabs(MARTIN_GAP_MS - 0.572) < epsilon);
 
-    assert(fabs(total_line_ms - 446.446) < epsilon);
+    // M1
+    assert(MARTIN_M1_WIDTH == 320);
+    assert(MARTIN_M1_HEIGHT == 256);
+    assert(fabs(MARTIN_M1_COLOR_MS - 146.432) < epsilon);
+    assert(MARTIN_M1_VIS == 44);
 
-    printf("Martin M1 timing constants tests PASSED\n");
+    // M2
+    assert(MARTIN_M2_WIDTH == 160);
+    assert(MARTIN_M2_HEIGHT == 256);
+    assert(fabs(MARTIN_M2_COLOR_MS - 73.216) < epsilon);
+    assert(MARTIN_M2_VIS == 40);
+
+    // M3
+    assert(MARTIN_M3_WIDTH == 320);
+    assert(MARTIN_M3_HEIGHT == 128);
+    assert(fabs(MARTIN_M3_COLOR_MS - 146.432) < epsilon);
+    assert(MARTIN_M3_VIS == 36);
+
+    // M4
+    assert(MARTIN_M4_WIDTH == 160);
+    assert(MARTIN_M4_HEIGHT == 128);
+    assert(fabs(MARTIN_M4_COLOR_MS - 73.216) < epsilon);
+    assert(MARTIN_M4_VIS == 32);
+
+    printf("Martin timing constants tests PASSED\n");
     return 0;
 }
