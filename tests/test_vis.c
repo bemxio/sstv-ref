@@ -32,11 +32,16 @@ int main() {
     test_mode(56); // S2
     test_mode(52); // S3
     test_mode(48); // S4
-    printf("--- Robot ---\n");
+    printf("--- Robot Color ---\n");
     test_mode(0);  // R12
     test_mode(4);  // R24
     test_mode(8);  // R36
     test_mode(12); // R72
+    printf("--- Robot B&W ---\n");
+    test_mode(2);  // RB8
+    test_mode(6);  // RB12
+    test_mode(10); // RB24
+    test_mode(14); // RB36
     printf("VIS header generation tests PASSED\n");
     return 0;
 }
