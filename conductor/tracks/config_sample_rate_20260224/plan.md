@@ -7,11 +7,11 @@
 - [x] Task: Ensure all waveform and timing calculations correctly utilize the dynamic sample rate. a3ffbfd
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Core Implementation' (Protocol in workflow.md) a3ffbfd
 
-## Phase 2: Testing and Validation [checkpoint: ]
-- [ ] Task: Write unit tests to verify sample rate validation logic.
-- [ ] Task: Write end-to-end tests to verify that generated WAV files have the correct sample rate header and duration.
-- [ ] Task: Verify that signals generated at 11025 Hz are decodable by the `sstv` tool.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Testing and Validation' (Protocol in workflow.md)
+## Phase 2: Testing and Validation [checkpoint: 7790126]
+- [x] Task: Write unit tests to verify sample rate validation logic. 7790126
+- [x] Task: Write end-to-end tests to verify that generated WAV files have the correct sample rate header and duration. 7790126
+- [x] Task: Verify that signals generated at 11025 Hz are decodable by the `sstv` tool. 7790126
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Testing and Validation' (Protocol in workflow.md) 7790126
 
 ## Phase 3: Documentation [checkpoint: ]
 - [ ] Task: Update the `README.md` with the new `-s` flag and the changed default sample rate.
