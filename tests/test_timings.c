@@ -4,8 +4,7 @@
 #include "../src/martin_m1.h"
 
 int main() {
-    printf("Testing Martin M1 timing constants...
-");
+    printf("Testing Martin M1 timing constants...\n");
 
     // Check constants exist and have correct values (within small epsilon)
     const double epsilon = 0.00001;
@@ -26,7 +25,6 @@ int main() {
 
     assert(fabs(total_line_ms - 446.446) < epsilon);
 
-    printf("Martin M1 timing constants tests PASSED
-");
+    printf("Martin M1 timing constants tests PASSED\n");
     return 0;
 }
