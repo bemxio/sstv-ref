@@ -6,9 +6,9 @@ This project focuses on providing high-quality support for the most common SSTV 
 | Mode | Resolution | Color Info | VIS Code | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | Martin M1 | 320 x 256 | G-B-R | 44 | Implemented |
-| Martin M2 | 160 x 256 | G-B-R | 40 | Implemented |
+| Martin M2 | 320 x 256 | G-B-R | 40 | Implemented |
 | Martin M3 | 320 x 128 | G-B-R | 36 | Implemented |
-| Martin M4 | 160 x 128 | G-B-R | 32 | Implemented |
+| Martin M4 | 320 x 128 | G-B-R | 32 | Implemented |
 
 ## Scottie Modes
 | Mode | Resolution | Color Info | VIS Code | Status |

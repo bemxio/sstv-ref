@@ -19,7 +19,7 @@ int main() {
     assert(MARTIN_M1_VIS == 44);
 
     // M2
-    assert(MARTIN_M2_WIDTH == 160);
+    assert(MARTIN_M2_WIDTH == 320);
     assert(MARTIN_M2_HEIGHT == 256);
     assert(fabs(MARTIN_M2_COLOR_MS - 73.216) < epsilon);
     assert(MARTIN_M2_VIS == 40);
@@ -31,7 +31,7 @@ int main() {
     assert(MARTIN_M3_VIS == 36);
 
     // M4
-    assert(MARTIN_M4_WIDTH == 160);
+    assert(MARTIN_M4_WIDTH == 320);
     assert(MARTIN_M4_HEIGHT == 128);
     assert(fabs(MARTIN_M4_COLOR_MS - 73.216) < epsilon);
     assert(MARTIN_M4_VIS == 32);
