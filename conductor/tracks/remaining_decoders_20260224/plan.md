@@ -28,3 +28,6 @@
 - [x] Task: Update `docs/supported.md` to reflect "Full" decoder support for all modes. 6734f00
 - [x] Task: Run full regression test suite (`make generate-tests`). 6734f00
 - [x] Task: Conductor - User Manual Verification 'Phase 5: Finalization' (Protocol in workflow.md) 6734f00
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions faafd94
