@@ -38,9 +38,9 @@ This project focuses on providing high-quality support for the most common SSTV 
 ## PD Modes
 | Mode | Resolution | Color Info | VIS Code | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| PD-50 | 320 x 240 | Y-C | 93 | Planned |
-| PD-90 | 320 x 240 | Y-C | 99 | Planned |
-| PD-120 | 640 x 480 | Y-C | 95 | Planned |
-| PD-160 | 512 x 384 | Y-C | 98 | Planned |
-| PD-180 | 640 x 480 | Y-C | 96 | Planned |
-| PD-240 | 640 x 480 | Y-C | 97 | Planned |
+| PD-50 | 320 x 240 | Y-C | 93 | Implemented |
+| PD-90 | 320 x 240 | Y-C | 99 | Implemented |
+| PD-120 | 640 x 480 | Y-C | 95 | Implemented |
+| PD-160 | 512 x 384 | Y-C | 98 | Implemented |
+| PD-180 | 640 x 480 | Y-C | 96 | Implemented |
+| PD-240 | 640 x 480 | Y-C | 97 | Implemented |

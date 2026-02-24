@@ -26,6 +26,7 @@ Supported modes for `--mode`:
 - **Martin:** `m1`, `m2`, `m3`, `m4`
 - **Scottie:** `s1`, `s2`, `s3`, `s4`
 - **Robot:** `r12`, `r24`, `r36`, `r72`, `rb8`, `rb12`, `rb24`, `rb36`
+- **PD:** `pd50`, `pd90`, `pd120`, `pd160`, `pd180`, `pd240`
 
 ## Modes supported
 
@@ -33,7 +34,7 @@ Supported modes for `--mode`:
 - **Scottie:** S1, S2, S3, S4 (Implemented), DX (Planned)
 - **Robot:** 12, 24, 36, 72 (Implemented)
 - **Robot B&W:** 8, 12, 24, 36 (Implemented)
-- **PD Modes:** Various (Planned)
+- **PD Modes:** 50, 90, 120, 160, 180, 240 (Implemented)
 
 Full list of modes and their status can be found in [docs/supported.md](docs/supported.md).
 
