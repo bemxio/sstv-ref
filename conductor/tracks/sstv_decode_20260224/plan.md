@@ -11,11 +11,11 @@
 - [x] Task: Write unit tests to verify frequency detection accuracy across the SSTV range (1100-2300 Hz). 039522d
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Signal Processing' (Protocol in workflow.md) 039522d
 
-## Phase 3: VIS Detection and Mode Identification [checkpoint: ]
-- [ ] Task: Implement logic to scan the audio stream for the 1900 Hz leader and 1200 Hz break.
-- [ ] Task: Implement VIS bit decoding (LSB first, even parity) to identify the mode ID.
-- [ ] Task: Write unit tests using synthetic WAV files containing valid VIS headers.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: VIS Detection' (Protocol in workflow.md)
+## Phase 3: VIS Detection and Mode Identification [checkpoint: adf4328]
+- [x] Task: Implement logic to scan the audio stream for the 1900 Hz leader and 1200 Hz break. adf4328
+- [x] Task: Implement VIS bit decoding (LSB first, even parity) to identify the mode ID. adf4328
+- [x] Task: Write unit tests using synthetic WAV files containing valid VIS headers. adf4328
+- [x] Task: Conductor - User Manual Verification 'Phase 3: VIS Detection' (Protocol in workflow.md) adf4328
 
 ## Phase 4: Martin M1 Decoder Implementation [checkpoint: ]
 - [ ] Task: Implement the Martin M1 scan-line sequence logic (Sync -> Gap -> Green -> Gap -> Blue -> Gap -> Red -> Gap).
