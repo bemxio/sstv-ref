@@ -1,8 +1,0 @@
-{
-  "track_id": "config_sample_rate_20260224",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-02-24T11:45:00Z",
-  "updated_at": "2026-02-24T11:45:00Z",
-  "description": "Allow the user to specify a different output sample rate. Default changed to 11025 Hz."
-}

@@ -1,11 +1,16 @@
 # Compilation artifacts
 *.o
 sstv_encode
+sstv_decode
 tests/test_timings
 tests/test_waveform
 tests/test_ppm
 tests/test_wav
 tests/test_vis
+tests/test_dsp
+tests/test_pd
+tests/test_samplerate
+tests/test_vis_detect
 
 # Test outputs
 tests/output/*
@@ -17,3 +22,4 @@ __pycache__/
 
 # Local config
 .env
+.gemini/

@@ -1,8 +1,0 @@
-{
-  "track_id": "robot_color_fix_20260224",
-  "type": "bugfix",
-  "status": "new",
-  "created_at": "2026-02-24T13:35:00Z",
-  "updated_at": "2026-02-24T13:35:00Z",
-  "description": "Fix Robot 36 shadowing and Robot 72 horizontal skew in decoder."
-}

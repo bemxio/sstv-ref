@@ -1,8 +1,0 @@
-{
-  "track_id": "generate_tests_20260224",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-02-24T10:55:00Z",
-  "updated_at": "2026-02-24T10:55:00Z",
-  "description": "Add a new Makefile target "generate-tests" which will generate and decode WAV files for each format."
-}
