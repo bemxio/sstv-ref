@@ -12,6 +12,7 @@
 #include "wav.h"
 #include "vis.h"
 #include "color.h"
+#include "utils.h"
 
 #define DEFAULT_SAMPLE_RATE 11025.0
 
@@ -69,14 +70,6 @@ void print_usage(const char *progname) {
     fprintf(stderr, "\n");
     fprintf(stderr, "Supported sample rates: 8000, 11025, 16000, 22050, 32000, 44100, 48000\n");
     fprintf(stderr, "Default sample rate: %d Hz\n", (int)DEFAULT_SAMPLE_RATE);
-}
-
-int is_standard_rate(int rate) {
-    int standard_rates[] = {8000, 11025, 16000, 22050, 32000, 44100, 48000};
-    for (size_t i = 0; i < sizeof(standard_rates) / sizeof(int); i++) {
-        if (rate == standard_rates[i]) return 1;
-    }
-    return 0;
 }
 
 void encode_tone(float *buffer, double *current_time_ms, double duration_ms, float freq, float sample_rate, float *phase) {
