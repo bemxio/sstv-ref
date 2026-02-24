@@ -13,10 +13,10 @@ This project focuses on providing high-quality support for the most common SSTV 
 ## Scottie Modes
 | Mode | Resolution | Color Info | VIS Code | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| Scottie S1 | 320 x 256 | G-B-R | 60 | Planned |
-| Scottie S2 | 160 x 256 | G-B-R | 56 | Planned |
-| Scottie S3 | 320 x 128 | G-B-R | 52 | Planned |
-| Scottie S4 | 160 x 128 | G-B-R | 48 | Planned |
+| Scottie S1 | 320 x 256 | G-B-R | 60 | Implemented |
+| Scottie S2 | 320 x 256 | G-B-R | 56 | Implemented |
+| Scottie S3 | 320 x 128 | G-B-R | 52 | Implemented |
+| Scottie S4 | 320 x 128 | G-B-R | 48 | Implemented |
 | Scottie DX | 320 x 256 | G-B-R | 76 | Planned |
 
 ## Robot Modes (Color)

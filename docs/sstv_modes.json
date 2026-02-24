@@ -167,7 +167,7 @@
     },
     {
         "name": "Scottie S2",
-        "resolution": "160 x 256",
+        "resolution": "320 x 256",
         "color_info": "G-B-R",
         "vis_code": "56"
     },
@@ -179,7 +179,7 @@
     },
     {
         "name": "Scottie S4",
-        "resolution": "160 x 128",
+        "resolution": "320 x 128",
         "color_info": "G-B-R",
         "vis_code": "48"
     },
