@@ -146,7 +146,7 @@ int main(int argc, char **argv) {
     }
 
     // Calculate total duration for buffer allocation
-    double line_ms;
+    double line_ms = 0.0;
     int num_transmitted_lines = mode->height;
     if (mode->system == SYSTEM_MARTIN) {
         line_ms = MARTIN_SYNC_MS + (4 * MARTIN_GAP_MS) + (3 * mode->color_ms);
