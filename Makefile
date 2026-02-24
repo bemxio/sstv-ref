@@ -35,6 +35,12 @@ TEST_SAMPLERATE_OBJS = $(TEST_SAMPLERATE_SRCS:.c=.o)
 TEST_DSP_OBJS = $(TEST_DSP_SRCS:.c=.o)
 TEST_VIS_DETECT_OBJS = $(TEST_VIS_DETECT_SRCS:.c=.o)
 
+# WASM build
+EMCC = emcc
+WASM_TARGET = web/sstv.js
+WASM_SRCS = src/wasm_bridge.c $(COMMON_SRCS)
+WASM_FLAGS = -O3 -s WASM=1 -s EXPORTED_FUNCTIONS='["_wasm_encode", "_wasm_decode", "_wasm_free", "_malloc", "_free"]' -s EXPORTED_RUNTIME_METHODS='["cwrap", "getValue", "setValue"]' -s ALLOW_MEMORY_GROWTH=1
+
 all: $(TARGET_ENCODE) $(TARGET_DECODE) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS) $(TEST_SAMPLERATE) $(TEST_DSP) $(TEST_VIS_DETECT)
 
 $(TARGET_ENCODE): $(ENCODE_OBJS)
@@ -67,11 +73,18 @@ $(TEST_DSP): $(TEST_DSP_OBJS)
 $(TEST_VIS_DETECT): $(TEST_VIS_DETECT_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ -lm
 
+$(WASM_TARGET): $(WASM_SRCS)
+	@mkdir -p web
+	$(EMCC) $(WASM_FLAGS) -o $@ $^
+
+wasm: $(WASM_TARGET)
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
 	rm -f src/*.o tests/*.o $(TARGET_ENCODE) $(TARGET_DECODE) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS) $(TEST_SAMPLERATE) $(TEST_DSP) $(TEST_VIS_DETECT)
+	rm -rf web/sstv.js web/sstv.wasm
 
 # Test configuration
 MODES = m1 m2 m3 m4 s1 s2 s3 s4 r12 r24 r36 r72 rb8 rb12 rb24 rb36 pd50 pd90 pd120 pd160 pd180 pd240
@@ -113,7 +126,7 @@ test-decode: $(TARGET_ENCODE) $(TARGET_DECODE)
 			m1|m2|s1|s2) img="test_320x256.ppm" ;; \
 			m3|m4|s3|s4) img="test_320x128.ppm" ;; \
 			r12|r24|rb8|rb12) img="test_160x120.ppm" ;; \
-			r36|r72|rb24|rb36|pd50|pd90) img="test_320x240.ppm" ;; \
+			r36|r72|rb24|rb36) img="test_320x240.ppm" ;; \
 			pd120|pd180|pd240) img="test_640x480.ppm" ;; \
 			pd160) img="test_512x384.ppm" ;; \
 		esac; \
@@ -127,4 +140,4 @@ test-decode: $(TARGET_ENCODE) $(TARGET_DECODE)
 clean-tests:
 	rm -rf $(TEST_OUTPUT_DIR)/*
 
-.PHONY: all clean generate-tests clean-tests test-decode
+.PHONY: all clean generate-tests clean-tests test-decode wasm

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sstv-ref: Web SSTV Suite</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>sstv-ref</h1>
+            <p>High-fidelity SSTV Encoding & Decoding in your browser.</p>
+        </header>
+
+        <main>
+            <section class="card" id="encode-section">
+                <h2>Encode Image</h2>
+                <div class="input-group">
+                    <label for="image-input">Select Image:</label>
+                    <input type="file" id="image-input" accept="image/*">
+                </div>
+                <div class="input-group">
+                    <label for="mode-select">SSTV Mode:</label>
+                    <select id="mode-select"></select>
+                </div>
+                <button id="encode-btn" disabled>Generate WAV</button>
+                <div id="encode-result" class="result-area"></div>
+            </section>
+
+            <section class="card" id="decode-section">
+                <h2>Decode WAV</h2>
+                <div class="input-group">
+                    <label for="wav-input">Select WAV File:</label>
+                    <input type="file" id="wav-input" accept="audio/wav">
+                </div>
+                <button id="decode-btn" disabled>Decode Image</button>
+                <div id="decode-result" class="result-area"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by WASM & Emscripten. <a href="https://github.com/markv/sstv-ref">View on GitHub</a></p>
+        </footer>
+    </div>
+
+    <!-- Load scripts -->
+    <script src="sstv.js"></script>
+    <script src="wav_helper.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // UI Glue
+        const modeSelect = document.getElementById('mode-select');
+        SSTV_MODES.forEach(mode => {
+            const opt = document.createElement('option');
+            opt.value = mode.id;
+            opt.textContent = `${mode.name} (${mode.width}x${mode.height})`;
+            modeSelect.appendChild(opt);
+        });
+
+        document.addEventListener('sstv-ready', () => {
+            document.getElementById('encode-btn').disabled = false;
+            document.getElementById('decode-btn').disabled = false;
+        });
+
+        const encodeBtn = document.getElementById('encode-btn');
+        const imageInput = document.getElementById('image-input');
+        const encodeResult = document.getElementById('encode-result');
+
+        encodeBtn.onclick = async () => {
+            if (!imageInput.files[0]) return alert("Please select an image");
+            encodeBtn.disabled = true;
+            encodeBtn.textContent = "Processing...";
+            try {
+                const blob = await processEncode(imageInput.files[0], modeSelect.value);
+                const url = URL.createObjectURL(blob);
+                encodeResult.innerHTML = `
+                    <div class="success-box">
+                        <p>Encoding complete!</p>
+                        <a href="${url}" download="${modeSelect.value}.wav" class="download-link">Download WAV</a>
+                        <audio controls src="${url}"></audio>
+                    </div>
+                `;
+            } catch (e) {
+                alert("Error encoding: " + e.message);
+            } finally {
+                encodeBtn.disabled = false;
+                encodeBtn.textContent = "Generate WAV";
+            }
+        };
+
+        const decodeBtn = document.getElementById('decode-btn');
+        const wavInput = document.getElementById('wav-input');
+        const decodeResult = document.getElementById('decode-result');
+
+        decodeBtn.onclick = async () => {
+            if (!wavInput.files[0]) return alert("Please select a WAV file");
+            decodeBtn.disabled = true;
+            decodeBtn.textContent = "Decoding...";
+            decodeResult.innerHTML = "<p>Analyzing signal...</p>";
+            try {
+                const { canvas, vis } = await processDecode(wavInput.files[0]);
+                decodeResult.innerHTML = `<p>Detected Mode: ${vis}</p>`;
+                decodeResult.appendChild(canvas);
+                
+                const downloadLink = document.createElement('a');
+                downloadLink.className = 'download-link';
+                downloadLink.textContent = "Download PNG";
+                downloadLink.href = canvas.toDataURL('image/png');
+                downloadLink.download = `decoded_${vis}.png`;
+                decodeResult.appendChild(downloadLink);
+            } catch (e) {
+                decodeResult.innerHTML = `<p class="error">Error: ${e.message}</p>`;
+            } finally {
+                decodeBtn.disabled = false;
+                decodeBtn.textContent = "Decode Image";
+            }
+        };
+    </script>
+</body>
+</html>
