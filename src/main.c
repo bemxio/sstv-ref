@@ -10,14 +10,61 @@
 
 #define SAMPLE_RATE 44100.0
 
+typedef struct {
+    const char *name;
+    int width;
+    int height;
+    double color_ms;
+    int vis_code;
+} MartinMode;
+
+MartinMode martin_modes[] = {
+    {"m1", MARTIN_M1_WIDTH, MARTIN_M1_HEIGHT, MARTIN_M1_COLOR_MS, MARTIN_M1_VIS},
+    {"m2", MARTIN_M2_WIDTH, MARTIN_M2_HEIGHT, MARTIN_M2_COLOR_MS, MARTIN_M2_VIS},
+    {"m3", MARTIN_M3_WIDTH, MARTIN_M3_HEIGHT, MARTIN_M3_COLOR_MS, MARTIN_M3_VIS},
+    {"m4", MARTIN_M4_WIDTH, MARTIN_M4_HEIGHT, MARTIN_M4_COLOR_MS, MARTIN_M4_VIS}
+};
+
+void print_usage(const char *progname) {
+    fprintf(stderr, "Usage: %s [--mode m1|m2|m3|m4] input.ppm output.wav\n", progname);
+}
+
 int main(int argc, char **argv) {
-    if (argc < 3) {
-        fprintf(stderr, "Usage: %s input.ppm output.wav\n", argv[0]);
-        return 1;
+    const char *input_file = NULL;
+    const char *output_file = NULL;
+    MartinMode *mode = &martin_modes[0]; // Default to M1
+
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--mode") == 0) {
+            if (i + 1 < argc) {
+                const char *mode_name = argv[++i];
+                int found = 0;
+                for (int j = 0; j < 4; j++) {
+                    if (strcmp(mode_name, martin_modes[j].name) == 0) {
+                        mode = &martin_modes[j];
+                        found = 1;
+                        break;
+                    }
+                }
+                if (!found) {
+                    fprintf(stderr, "Error: Unknown mode %s\n", mode_name);
+                    return 1;
+                }
+            } else {
+                fprintf(stderr, "Error: --mode requires an argument\n");
+                return 1;
+            }
+        } else if (input_file == NULL) {
+            input_file = argv[i];
+        } else if (output_file == NULL) {
+            output_file = argv[i];
+        }
     }
 
-    const char *input_file = argv[1];
-    const char *output_file = argv[2];
+    if (!input_file || !output_file) {
+        print_usage(argv[0]);
+        return 1;
+    }
 
     int width, height;
     unsigned char *image_data = NULL;
@@ -26,17 +73,16 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    // Default to M1 for now
-    if (width != MARTIN_M1_WIDTH || height != MARTIN_M1_HEIGHT) {
-        fprintf(stderr, "Error: Input image must be %dx%d for Martin M1\n", MARTIN_M1_WIDTH, MARTIN_M1_HEIGHT);
+    if (width != mode->width || height != mode->height) {
+        fprintf(stderr, "Error: Input image must be %dx%d for Martin %s\n", mode->width, mode->height, mode->name);
         free(image_data);
         return 1;
     }
 
     // Calculate timings accurately using doubles
-    double line_duration_ms = MARTIN_SYNC_MS + (4 * MARTIN_GAP_MS) + (3 * MARTIN_M1_COLOR_MS);
+    double line_duration_ms = MARTIN_SYNC_MS + (4 * MARTIN_GAP_MS) + (3 * mode->color_ms);
     double vis_duration_ms = 910.0;
-    double total_duration_ms = vis_duration_ms + (line_duration_ms * MARTIN_M1_HEIGHT);
+    double total_duration_ms = vis_duration_ms + (line_duration_ms * mode->height);
     int total_samples = (int)ceil(total_duration_ms * SAMPLE_RATE / 1000.0) + 100;
 
     float *audio_buffer = (float *)calloc(total_samples, sizeof(float));
@@ -49,15 +95,15 @@ int main(int argc, char **argv) {
     float phase = 0.0f;
     double current_time_ms = 0.0;
 
-    printf("Generating VIS header (Mode 44 - Martin M1)...\n");
-    generate_vis_header(audio_buffer, MARTIN_M1_VIS, (float)SAMPLE_RATE, &phase);
+    printf("Generating VIS header (Mode %d - Martin %s)...\n", mode->vis_code, mode->name);
+    generate_vis_header(audio_buffer, mode->vis_code, (float)SAMPLE_RATE, &phase);
     current_time_ms = 910.0;
 
-    printf("Encoding Martin M1 SSTV signal...\n");
+    printf("Encoding Martin %s SSTV signal...\n", mode->name);
 
-    double pixel_duration_ms = MARTIN_M1_COLOR_MS / MARTIN_M1_WIDTH;
+    double pixel_duration_ms = mode->color_ms / mode->width;
 
-    for (int y = 0; y < MARTIN_M1_HEIGHT; y++) {
+    for (int y = 0; y < mode->height; y++) {
         // 1. Sync pulse (1200 Hz)
         int start_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
         current_time_ms += MARTIN_SYNC_MS;
@@ -79,7 +125,7 @@ int main(int argc, char **argv) {
             else if (c == 1) color_idx = 2; // Blue
             else color_idx = 0;             // Red
 
-            for (int x = 0; x < MARTIN_M1_WIDTH; x++) {
+            for (int x = 0; x < mode->width; x++) {
                 start_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
                 current_time_ms += pixel_duration_ms;
                 end_sample = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
