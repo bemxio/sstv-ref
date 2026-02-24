@@ -76,7 +76,7 @@ async function processEncode(imageFile, modeId, sampleRate = 11025) {
     Module._free(outSizePtr);
     wasmFree(wavPtr);
 
-    return wavBlob;
+    return { wavBlob, canvas };
 }
 
 async function processDecode(wavFile) {

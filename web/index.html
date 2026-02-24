@@ -63,7 +63,6 @@
                     <label for="wav-input">Select WAV File:</label>
                     <input type="file" id="wav-input" accept="audio/wav">
                 </div>
-                <button id="decode-btn" disabled>Decode Image</button>
                 <div id="decode-result" class="result-area"></div>
             </section>
         </main>
@@ -89,7 +88,6 @@
 
         document.addEventListener('sstv-ready', () => {
             document.getElementById('encode-btn').disabled = false;
-            document.getElementById('decode-btn').disabled = false;
         });
 
         const encodeBtn = document.getElementById('encode-btn');
@@ -101,15 +99,17 @@
             encodeBtn.disabled = true;
             encodeBtn.textContent = "Processing...";
             try {
-                const blob = await processEncode(imageInput.files[0], modeSelect.value);
-                const url = URL.createObjectURL(blob);
+                const { wavBlob, canvas } = await processEncode(imageInput.files[0], modeSelect.value);
+                const url = URL.createObjectURL(wavBlob);
                 encodeResult.innerHTML = `
                     <div class="success-box">
                         <p>Encoding complete!</p>
+                        <div id="resized-image-container"></div>
                         <a href="${url}" download="${modeSelect.value}.wav" class="download-link">Download WAV</a>
                         <audio controls src="${url}"></audio>
                     </div>
                 `;
+                document.getElementById('resized-image-container').appendChild(canvas);
             } catch (e) {
                 alert("Error encoding: " + e.message);
             } finally {
@@ -118,14 +118,12 @@
             }
         };
 
-        const decodeBtn = document.getElementById('decode-btn');
         const wavInput = document.getElementById('wav-input');
         const decodeResult = document.getElementById('decode-result');
 
-        decodeBtn.onclick = async () => {
-            if (!wavInput.files[0]) return alert("Please select a WAV file");
-            decodeBtn.disabled = true;
-            decodeBtn.textContent = "Decoding...";
+        wavInput.onchange = async () => {
+            if (!wavInput.files[0]) return;
+            
             decodeResult.innerHTML = "<p>Analyzing signal...</p>";
             try {
                 const { canvas, vis } = await processDecode(wavInput.files[0]);
@@ -140,9 +138,6 @@
                 decodeResult.appendChild(downloadLink);
             } catch (e) {
                 decodeResult.innerHTML = `<p class="error">Error: ${e.message}</p>`;
-            } finally {
-                decodeBtn.disabled = false;
-                decodeBtn.textContent = "Decode Image";
             }
         };
     </script>
