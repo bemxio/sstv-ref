@@ -1,7 +1,6 @@
 #include <stdio.h>
 
 int main() {
-    printf("Hello, SSTV!
-");
+    printf("Hello, SSTV!\n");
     return 0;
 }
