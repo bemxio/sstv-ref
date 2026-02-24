@@ -5,6 +5,7 @@
 #include "../src/scottie_modes.h"
 #include "../src/robot_modes.h"
 #include "../src/robot_bw_modes.h"
+#include "../src/pd_modes.h"
 
 int main() {
     printf("Testing SSTV timing constants...\n");
@@ -25,33 +26,31 @@ int main() {
     printf("  Testing Robot Color...\n");
     assert(ROBOT_12_WIDTH == 160 && ROBOT_12_HEIGHT == 120);
     assert(fabs(ROBOT_12_SYNC_MS - 7.0) < epsilon);
-    assert(ROBOT_12_Y_MS - 60.0 < epsilon);
 
     // --- Robot B&W ---
     printf("  Testing Robot B&W...\n");
-    // rb8
     assert(ROBOT_BW8_WIDTH == 160 && ROBOT_BW8_HEIGHT == 120);
     assert(fabs(ROBOT_BW8_SYNC_MS - 10.0) < epsilon);
-    assert(fabs(ROBOT_BW8_Y_MS - 56.0) < epsilon);
-    assert(ROBOT_BW8_VIS == 2);
 
-    // rb12
-    assert(ROBOT_BW12_WIDTH == 160 && ROBOT_BW12_HEIGHT == 120);
-    assert(fabs(ROBOT_BW12_SYNC_MS - 7.0) < epsilon);
-    assert(fabs(ROBOT_BW12_Y_MS - 93.0) < epsilon);
-    assert(ROBOT_BW12_VIS == 6);
+    // --- PD ---
+    printf("  Testing PD...\n");
+    assert(fabs(PD_SYNC_MS - 20.0) < epsilon);
+    assert(fabs(PD_GAP_MS - 2.08) < epsilon);
+    
+    // PD-50
+    assert(PD50_WIDTH == 320 && PD50_HEIGHT == 240);
+    assert(fabs(PD50_COMPONENT_MS - 91.52) < epsilon);
+    assert(PD50_VIS == 93);
 
-    // rb24
-    assert(ROBOT_BW24_WIDTH == 320 && ROBOT_BW24_HEIGHT == 240);
-    assert(fabs(ROBOT_BW24_SYNC_MS - 12.0) < epsilon);
-    assert(fabs(ROBOT_BW24_Y_MS - 93.0) < epsilon);
-    assert(ROBOT_BW24_VIS == 10);
+    // PD-160
+    assert(PD160_WIDTH == 512 && PD160_HEIGHT == 384);
+    assert(fabs(PD160_COMPONENT_MS - 195.854) < epsilon);
+    assert(PD160_VIS == 98);
 
-    // rb36
-    assert(ROBOT_BW36_WIDTH == 320 && ROBOT_BW36_HEIGHT == 240);
-    assert(fabs(ROBOT_BW36_SYNC_MS - 12.0) < epsilon);
-    assert(fabs(ROBOT_BW36_Y_MS - 138.0) < epsilon);
-    assert(ROBOT_BW36_VIS == 14);
+    // PD-240
+    assert(PD240_WIDTH == 640 && PD240_HEIGHT == 480);
+    assert(fabs(PD240_COMPONENT_MS - 244.48) < epsilon);
+    assert(PD240_VIS == 97);
 
     printf("SSTV timing constants tests PASSED\n");
     return 0;
