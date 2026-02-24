@@ -1,8 +1,0 @@
-{
-  "track_id": "web_sstv_suite_20260224",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-02-24T13:50:00Z",
-  "updated_at": "2026-02-24T13:50:00Z",
-  "description": "Single-page web app for SSTV encoding/decoding using Emscripten/WASM."
-}
