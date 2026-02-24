@@ -1,11 +1,11 @@
 # Implementation Plan - Configurable Output Sample Rate
 
-## Phase 1: Core Implementation [checkpoint: ]
-- [ ] Task: Update `src/main.c` to parse the `-s` command-line argument.
-- [ ] Task: Refactor the encoder to use a dynamic sample rate instead of a hardcoded constant.
-- [ ] Task: Implement validation for standard sample rates.
-- [ ] Task: Ensure all waveform and timing calculations correctly utilize the dynamic sample rate.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Core Implementation' (Protocol in workflow.md)
+## Phase 1: Core Implementation [checkpoint: a3ffbfd]
+- [x] Task: Update `src/main.c` to parse the `-s` command-line argument. a3ffbfd
+- [x] Task: Refactor the encoder to use a dynamic sample rate instead of a hardcoded constant. a3ffbfd
+- [x] Task: Implement validation for standard sample rates. a3ffbfd
+- [x] Task: Ensure all waveform and timing calculations correctly utilize the dynamic sample rate. a3ffbfd
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Core Implementation' (Protocol in workflow.md) a3ffbfd
 
 ## Phase 2: Testing and Validation [checkpoint: ]
 - [ ] Task: Write unit tests to verify sample rate validation logic.
