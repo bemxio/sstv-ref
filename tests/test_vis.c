@@ -42,6 +42,13 @@ int main() {
     test_mode(6);  // RB12
     test_mode(10); // RB24
     test_mode(14); // RB36
+    printf("--- PD ---\n");
+    test_mode(93); // PD50
+    test_mode(99); // PD90
+    test_mode(95); // PD120
+    test_mode(98); // PD160
+    test_mode(96); // PD180
+    test_mode(97); // PD240
     printf("VIS header generation tests PASSED\n");
     return 0;
 }

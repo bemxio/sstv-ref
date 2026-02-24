@@ -6,6 +6,7 @@
 #include "scottie_modes.h"
 #include "robot_modes.h"
 #include "robot_bw_modes.h"
+#include "pd_modes.h"
 #include "ppm.h"
 #include "waveform.h"
 #include "wav.h"
@@ -18,7 +19,8 @@ typedef enum {
     SYSTEM_MARTIN,
     SYSTEM_SCOTTIE,
     SYSTEM_ROBOT,
-    SYSTEM_ROBOT_BW
+    SYSTEM_ROBOT_BW,
+    SYSTEM_PD
 } SSTVSystem;
 
 typedef struct {
@@ -34,22 +36,28 @@ typedef struct {
 } SSTVMode;
 
 SSTVMode all_modes[] = {
-    {"m1",   SYSTEM_MARTIN,   MARTIN_M1_WIDTH,  MARTIN_M1_HEIGHT, MARTIN_M1_COLOR_MS,  MARTIN_M1_VIS, SUBSAMPLING_422, MARTIN_SYNC_MS, MARTIN_GAP_MS},
-    {"m2",   SYSTEM_MARTIN,   MARTIN_M2_WIDTH,  MARTIN_M2_HEIGHT, MARTIN_M2_COLOR_MS,  MARTIN_M2_VIS, SUBSAMPLING_422, MARTIN_SYNC_MS, MARTIN_GAP_MS},
-    {"m3",   SYSTEM_MARTIN,   MARTIN_M3_WIDTH,  MARTIN_M3_HEIGHT, MARTIN_M3_COLOR_MS,  MARTIN_M3_VIS, SUBSAMPLING_422, MARTIN_SYNC_MS, MARTIN_GAP_MS},
-    {"m4",   SYSTEM_MARTIN,   MARTIN_M4_WIDTH,  MARTIN_M4_HEIGHT, MARTIN_M4_COLOR_MS,  MARTIN_M4_VIS, SUBSAMPLING_422, MARTIN_SYNC_MS, MARTIN_GAP_MS},
-    {"s1",   SYSTEM_SCOTTIE,  SCOTTIE_S1_WIDTH, SCOTTIE_S1_HEIGHT, SCOTTIE_S1_COLOR_MS, SCOTTIE_S1_VIS, SUBSAMPLING_422, SCOTTIE_SYNC_MS, SCOTTIE_GAP_MS},
-    {"s2",   SYSTEM_SCOTTIE,  SCOTTIE_S2_WIDTH, SCOTTIE_S2_HEIGHT, SCOTTIE_S2_COLOR_MS, SCOTTIE_S2_VIS, SUBSAMPLING_422, SCOTTIE_SYNC_MS, SCOTTIE_GAP_MS},
-    {"s3",   SYSTEM_SCOTTIE,  SCOTTIE_S3_WIDTH, SCOTTIE_S3_HEIGHT, SCOTTIE_S3_COLOR_MS, SCOTTIE_S3_VIS, SUBSAMPLING_422, SCOTTIE_SYNC_MS, SCOTTIE_GAP_MS},
-    {"s4",   SYSTEM_SCOTTIE,  SCOTTIE_S4_WIDTH, SCOTTIE_S4_HEIGHT, SCOTTIE_S4_COLOR_MS, SCOTTIE_S4_VIS, SUBSAMPLING_422, SCOTTIE_SYNC_MS, SCOTTIE_GAP_MS},
-    {"r12",  SYSTEM_ROBOT,    ROBOT_12_WIDTH,   ROBOT_12_HEIGHT,  ROBOT_12_C_MS,       ROBOT_12_VIS, SUBSAMPLING_420, ROBOT_12_SYNC_MS, ROBOT_12_PORCH_MS},
-    {"r24",  SYSTEM_ROBOT,    ROBOT_24_WIDTH,   ROBOT_24_HEIGHT,  ROBOT_24_C_MS,       ROBOT_24_VIS, SUBSAMPLING_422, ROBOT_24_SYNC_MS, ROBOT_24_PORCH_MS},
-    {"r36",  SYSTEM_ROBOT,    ROBOT_36_WIDTH,   ROBOT_36_HEIGHT,  ROBOT_36_C_MS,       ROBOT_36_VIS, SUBSAMPLING_420, 10.5, 4.5},
-    {"r72",  SYSTEM_ROBOT,    ROBOT_72_WIDTH,   ROBOT_72_HEIGHT,  ROBOT_72_C_MS,       ROBOT_72_VIS, SUBSAMPLING_422, 12.0, 3.0},
-    {"rb8",  SYSTEM_ROBOT_BW, ROBOT_BW8_WIDTH,  ROBOT_BW8_HEIGHT, ROBOT_BW8_Y_MS,      ROBOT_BW8_VIS, SUBSAMPLING_422, ROBOT_BW8_SYNC_MS, ROBOT_BW8_PORCH_MS},
-    {"rb12", SYSTEM_ROBOT_BW, ROBOT_BW12_WIDTH, ROBOT_BW12_HEIGHT, ROBOT_BW12_Y_MS,     ROBOT_BW12_VIS, SUBSAMPLING_422, ROBOT_BW12_SYNC_MS, ROBOT_BW12_PORCH_MS},
-    {"rb24", SYSTEM_ROBOT_BW, ROBOT_BW24_WIDTH, ROBOT_BW24_HEIGHT, ROBOT_BW24_Y_MS,     ROBOT_BW24_VIS, SUBSAMPLING_422, ROBOT_BW24_SYNC_MS, ROBOT_BW24_PORCH_MS},
-    {"rb36", SYSTEM_ROBOT_BW, ROBOT_BW36_WIDTH, ROBOT_BW36_HEIGHT, ROBOT_BW36_Y_MS,     ROBOT_BW36_VIS, SUBSAMPLING_422, ROBOT_BW36_SYNC_MS, ROBOT_BW36_PORCH_MS}
+    {"m1",    SYSTEM_MARTIN,   MARTIN_M1_WIDTH,  MARTIN_M1_HEIGHT, MARTIN_M1_COLOR_MS,  MARTIN_M1_VIS, SUBSAMPLING_422, MARTIN_SYNC_MS, MARTIN_GAP_MS},
+    {"m2",    SYSTEM_MARTIN,   MARTIN_M2_WIDTH,  MARTIN_M2_HEIGHT, MARTIN_M2_COLOR_MS,  MARTIN_M2_VIS, SUBSAMPLING_422, MARTIN_SYNC_MS, MARTIN_GAP_MS},
+    {"m3",    SYSTEM_MARTIN,   MARTIN_M3_WIDTH,  MARTIN_M3_HEIGHT, MARTIN_M3_COLOR_MS,  MARTIN_M3_VIS, SUBSAMPLING_422, MARTIN_SYNC_MS, MARTIN_GAP_MS},
+    {"m4",    SYSTEM_MARTIN,   MARTIN_M4_WIDTH,  MARTIN_M4_HEIGHT, MARTIN_M4_COLOR_MS,  MARTIN_M4_VIS, SUBSAMPLING_422, MARTIN_SYNC_MS, MARTIN_GAP_MS},
+    {"s1",    SYSTEM_SCOTTIE,  SCOTTIE_S1_WIDTH, SCOTTIE_S1_HEIGHT, SCOTTIE_S1_COLOR_MS, SCOTTIE_S1_VIS, SUBSAMPLING_422, SCOTTIE_SYNC_MS, SCOTTIE_GAP_MS},
+    {"s2",    SYSTEM_SCOTTIE,  SCOTTIE_S2_WIDTH, SCOTTIE_S2_HEIGHT, SCOTTIE_S2_COLOR_MS, SCOTTIE_S2_VIS, SUBSAMPLING_422, SCOTTIE_SYNC_MS, SCOTTIE_GAP_MS},
+    {"s3",    SYSTEM_SCOTTIE,  SCOTTIE_S3_WIDTH, SCOTTIE_S3_HEIGHT, SCOTTIE_S3_COLOR_MS, SCOTTIE_S3_VIS, SUBSAMPLING_422, SCOTTIE_SYNC_MS, SCOTTIE_GAP_MS},
+    {"s4",    SYSTEM_SCOTTIE,  SCOTTIE_S4_WIDTH, SCOTTIE_S4_HEIGHT, SCOTTIE_S4_COLOR_MS, SCOTTIE_S4_VIS, SUBSAMPLING_422, SCOTTIE_SYNC_MS, SCOTTIE_GAP_MS},
+    {"r12",   SYSTEM_ROBOT,    ROBOT_12_WIDTH,   ROBOT_12_HEIGHT,  ROBOT_12_C_MS,       ROBOT_12_VIS, SUBSAMPLING_420, ROBOT_12_SYNC_MS, ROBOT_12_PORCH_MS},
+    {"r24",   SYSTEM_ROBOT,    ROBOT_24_WIDTH,   ROBOT_24_HEIGHT,  ROBOT_24_C_MS,       ROBOT_24_VIS, SUBSAMPLING_422, ROBOT_24_SYNC_MS, ROBOT_24_PORCH_MS},
+    {"r36",   SYSTEM_ROBOT,    ROBOT_36_WIDTH,   ROBOT_36_HEIGHT,  ROBOT_36_C_MS,       ROBOT_36_VIS, SUBSAMPLING_420, 10.5, 4.5},
+    {"r72",   SYSTEM_ROBOT,    ROBOT_72_WIDTH,   ROBOT_72_HEIGHT,  ROBOT_72_C_MS,       ROBOT_72_VIS, SUBSAMPLING_422, 12.0, 3.0},
+    {"rb8",   SYSTEM_ROBOT_BW, ROBOT_BW8_WIDTH,  ROBOT_BW8_HEIGHT, ROBOT_BW8_Y_MS,      ROBOT_BW8_VIS, SUBSAMPLING_422, ROBOT_BW8_SYNC_MS, ROBOT_BW8_PORCH_MS},
+    {"rb12",  SYSTEM_ROBOT_BW, ROBOT_BW12_WIDTH, ROBOT_BW12_HEIGHT, ROBOT_BW12_Y_MS,     ROBOT_BW12_VIS, SUBSAMPLING_422, ROBOT_BW12_SYNC_MS, ROBOT_BW12_PORCH_MS},
+    {"rb24",  SYSTEM_ROBOT_BW, ROBOT_BW24_WIDTH, ROBOT_BW24_HEIGHT, ROBOT_BW24_Y_MS,     ROBOT_BW24_VIS, SUBSAMPLING_422, ROBOT_BW24_SYNC_MS, ROBOT_BW24_PORCH_MS},
+    {"rb36",  SYSTEM_ROBOT_BW, ROBOT_BW36_WIDTH, ROBOT_BW36_HEIGHT, ROBOT_BW36_Y_MS,     ROBOT_BW36_VIS, SUBSAMPLING_422, ROBOT_BW36_SYNC_MS, ROBOT_BW36_PORCH_MS},
+    {"pd50",  SYSTEM_PD,       PD50_WIDTH,       PD50_HEIGHT,      PD50_COMPONENT_MS,   PD50_VIS, SUBSAMPLING_420, PD_SYNC_MS, PD_GAP_MS},
+    {"pd90",  SYSTEM_PD,       PD90_WIDTH,       PD90_HEIGHT,      PD90_COMPONENT_MS,   PD90_VIS, SUBSAMPLING_420, PD_SYNC_MS, PD_GAP_MS},
+    {"pd120", SYSTEM_PD,       PD120_WIDTH,      PD120_HEIGHT,     PD120_COMPONENT_MS,  PD120_VIS, SUBSAMPLING_420, PD_SYNC_MS, PD_GAP_MS},
+    {"pd160", SYSTEM_PD,       PD160_WIDTH,      PD160_HEIGHT,     PD160_COMPONENT_MS,  PD160_VIS, SUBSAMPLING_420, PD_SYNC_MS, PD_GAP_MS},
+    {"pd180", SYSTEM_PD,       PD180_WIDTH,      PD180_HEIGHT,     PD180_COMPONENT_MS,  PD180_VIS, SUBSAMPLING_420, PD_SYNC_MS, PD_GAP_MS},
+    {"pd240", SYSTEM_PD,       PD240_WIDTH,      PD240_HEIGHT,     PD240_COMPONENT_MS,  PD240_VIS, SUBSAMPLING_420, PD_SYNC_MS, PD_GAP_MS}
 };
 
 #define NUM_MODES (sizeof(all_modes) / sizeof(SSTVMode))
@@ -139,25 +147,27 @@ int main(int argc, char **argv) {
 
     // Calculate total duration for buffer allocation
     double line_ms;
+    int num_transmitted_lines = mode->height;
     if (mode->system == SYSTEM_MARTIN) {
         line_ms = MARTIN_SYNC_MS + (4 * MARTIN_GAP_MS) + (3 * mode->color_ms);
     } else if (mode->system == SYSTEM_SCOTTIE) {
         line_ms = SCOTTIE_SYNC_MS + (3 * SCOTTIE_GAP_MS) + (3 * mode->color_ms);
     } else if (mode->system == SYSTEM_ROBOT) {
-        // Robot Color
         if (strcmp(mode->name, "r12") == 0) line_ms = ROBOT_12_SYNC_MS + ROBOT_12_PORCH_MS + ROBOT_12_Y_MS + ROBOT_12_C_MS;
         else if (strcmp(mode->name, "r24") == 0) line_ms = ROBOT_24_SYNC_MS + ROBOT_24_PORCH_MS + ROBOT_24_Y_MS + ROBOT_24_SEP_MS + 2*ROBOT_24_C_MS;
         else if (strcmp(mode->name, "r36") == 0) line_ms = 9.0 + 3.0 + 88.0 + 4.5 + 1.5 + 44.0;
         else if (strcmp(mode->name, "r72") == 0) line_ms = 9.0 + 3.0 + 138.0 + 4.5 + 1.5 + 69.0 + 4.5 + 1.5 + 69.0;
-        else line_ms = 300.0; // Fallback
-    } else {
-        // Robot BW
+        else line_ms = 300.0;
+    } else if (mode->system == SYSTEM_ROBOT_BW) {
         line_ms = mode->sync_ms + mode->porch_ms + mode->color_ms;
+    } else if (mode->system == SYSTEM_PD) {
+        line_ms = mode->sync_ms + mode->porch_ms + (4 * mode->color_ms);
+        num_transmitted_lines = mode->height / 2;
     }
     
     double vis_duration_ms = 910.0;
-    double total_duration_ms = vis_duration_ms + (line_ms * mode->height);
-    int total_samples = (int)ceil(total_duration_ms * SAMPLE_RATE / 1000.0) + 5000;
+    double total_duration_ms = vis_duration_ms + (line_ms * num_transmitted_lines);
+    int total_samples = (int)ceil(total_duration_ms * SAMPLE_RATE / 1000.0) + 10000;
 
     float *audio_buffer = (float *)calloc(total_samples, sizeof(float));
     if (!audio_buffer) {
@@ -181,7 +191,6 @@ int main(int argc, char **argv) {
 
     for (int y = 0; y < mode->height; y++) {
         if (mode->system == SYSTEM_MARTIN) {
-            // Martin: Sync -> Gap -> Green -> Gap -> Blue -> Gap -> Red -> Gap
             encode_tone(audio_buffer, &current_time_ms, MARTIN_SYNC_MS, 1200.0f, &phase);
             encode_tone(audio_buffer, &current_time_ms, MARTIN_GAP_MS, 1500.0f, &phase);
             for(int x=0; x<mode->width; x++) y_buf[x] = image_data[(y*mode->width+x)*3+1];
@@ -205,26 +214,23 @@ int main(int argc, char **argv) {
             for(int x=0; x<mode->width; x++) y_buf[x] = image_data[(y*mode->width+x)*3+0];
             encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase); // R
         } else if (mode->system == SYSTEM_ROBOT) {
-            // Robot Color
             if (strcmp(mode->name, "r12") == 0) {
                 encode_tone(audio_buffer, &current_time_ms, ROBOT_12_SYNC_MS, 1200.0f, &phase);
                 encode_tone(audio_buffer, &current_time_ms, ROBOT_12_PORCH_MS, 1500.0f, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
                 encode_component(audio_buffer, &current_time_ms, ROBOT_12_Y_MS, mode->width, y_buf, &phase);
-                
                 if (y % 2 == 0) {
                     for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cr + ycrcb_data[y*mode->width+2*x+1].cr + ycrcb_data[(y+1)*mode->width+2*x].cr + ycrcb_data[(y+1)*mode->width+2*x+1].cr) / 4;
-                    encode_component(audio_buffer, &current_time_ms, ROBOT_12_C_MS, mode->width/2, c_buf, &phase); // Cr
+                    encode_component(audio_buffer, &current_time_ms, ROBOT_12_C_MS, mode->width/2, c_buf, &phase);
                 } else {
                     for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cb + ycrcb_data[y*mode->width+2*x+1].cb + ycrcb_data[(y-1)*mode->width+2*x].cb + ycrcb_data[(y-1)*mode->width+2*x+1].cb) / 4;
-                    encode_component(audio_buffer, &current_time_ms, ROBOT_12_C_MS, mode->width/2, c_buf, &phase); // Cb
+                    encode_component(audio_buffer, &current_time_ms, ROBOT_12_C_MS, mode->width/2, c_buf, &phase);
                 }
             } else if (strcmp(mode->name, "r36") == 0) {
                 encode_tone(audio_buffer, &current_time_ms, 9.0, 1200.0f, &phase);
                 encode_tone(audio_buffer, &current_time_ms, 3.0, 1500.0f, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
                 encode_component(audio_buffer, &current_time_ms, 88.0, mode->width, y_buf, &phase);
-                
                 if (y % 2 == 0) {
                     encode_tone(audio_buffer, &current_time_ms, 4.5, 1500.0f, &phase);
                     encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, &phase);
@@ -251,23 +257,43 @@ int main(int argc, char **argv) {
                 encode_tone(audio_buffer, &current_time_ms, 3.0, 1500.0f, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
                 encode_component(audio_buffer, &current_time_ms, 138.0, mode->width, y_buf, &phase);
-                
                 encode_tone(audio_buffer, &current_time_ms, 4.5, 1500.0f, &phase);
                 encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, &phase);
                 for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cr + ycrcb_data[y*mode->width+2*x+1].cr) / 2;
                 encode_component(audio_buffer, &current_time_ms, 69.0, mode->width/2, c_buf, &phase);
-                
                 encode_tone(audio_buffer, &current_time_ms, 4.5, 2300.0f, &phase);
                 encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, &phase);
                 for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cb + ycrcb_data[y*mode->width+2*x+1].cb) / 2;
                 encode_component(audio_buffer, &current_time_ms, 69.0, mode->width/2, c_buf, &phase);
             }
-        } else {
-            // SYSTEM_ROBOT_BW
+        } else if (mode->system == SYSTEM_ROBOT_BW) {
             encode_tone(audio_buffer, &current_time_ms, mode->sync_ms, 1200.0f, &phase);
             if (mode->porch_ms > 0) encode_tone(audio_buffer, &current_time_ms, mode->porch_ms, 1500.0f, &phase);
             for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
             encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase);
+        } else if (mode->system == SYSTEM_PD) {
+            // PD: Sync -> Gap -> Y1 -> Cr -> Cb -> Y2
+            // Processes 2 image lines at once.
+            if (y % 2 == 0) {
+                encode_tone(audio_buffer, &current_time_ms, mode->sync_ms, 1200.0f, &phase);
+                encode_tone(audio_buffer, &current_time_ms, mode->porch_ms, 1500.0f, &phase);
+                
+                // Y1
+                for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
+                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase);
+                
+                // Cr (averaged from y and y+1)
+                for(int x=0; x<mode->width; x++) c_buf[x] = (ycrcb_data[y*mode->width+x].cr + ycrcb_data[(y+1)*mode->width+x].cr) / 2;
+                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, c_buf, &phase);
+                
+                // Cb (averaged from y and y+1)
+                for(int x=0; x<mode->width; x++) c_buf[x] = (ycrcb_data[y*mode->width+x].cb + ycrcb_data[(y+1)*mode->width+x].cb) / 2;
+                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, c_buf, &phase);
+                
+                // Y2
+                for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[(y+1)*mode->width+x].y;
+                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase);
+            }
         }
     }
 

@@ -46,7 +46,7 @@ clean:
 	rm -f $(OBJS) $(TEST_TIMINGS_OBJS) $(TEST_WAVEFORM_OBJS) $(TEST_PPM_OBJS) $(TARGET) $(TEST_TIMINGS) $(TEST_WAVEFORM) $(TEST_PPM) $(TEST_WAV) $(TEST_VIS)
 
 # Test configuration
-MODES = m1 m2 m3 m4 s1 s2 s3 s4 r12 r24 r36 r72 rb8 rb12 rb24 rb36
+MODES = m1 m2 m3 m4 s1 s2 s3 s4 r12 r24 r36 r72 rb8 rb12 rb24 rb36 pd50 pd90 pd120 pd160 pd180 pd240
 TEST_OUTPUT_DIR = tests/output
 SSTV_DECODER = /usr/local/bin/sstv
 
@@ -58,12 +58,14 @@ generate-tests: $(TARGET)
 			m1|m2|s1|s2) img="test_320x256.ppm" ;; \
 			m3|m4|s3|s4) img="test_320x128.ppm" ;; \
 			r12|r24|rb8|rb12) img="test_160x120.ppm" ;; \
-			r36|r72|rb24|rb36) img="test_320x240.ppm" ;; \
+			r36|r72|rb24|rb36|pd50|pd90) img="test_320x240.ppm" ;; \
+			pd120|pd180|pd240) img="test_640x480.ppm" ;; \
+			pd160) img="test_512x384.ppm" ;; \
 		esac; \
 		echo "Testing mode: $$mode using inputs/$$img"; \
 		./$(TARGET) --mode $$mode inputs/$$img $(TEST_OUTPUT_DIR)/$$mode.wav; \
 		case $$mode in \
-			m1|m2|s1|s2|r36|r72) \
+			m1|m2|s1|s2|r36|r72|pd50|pd90|pd120|pd160|pd180|pd240) \
 				echo "  Decoding $$mode..."; \
 				script -q -c "$(SSTV_DECODER) -d $(TEST_OUTPUT_DIR)/$$mode.wav -o $(TEST_OUTPUT_DIR)/$$mode.png" /dev/null > $(TEST_OUTPUT_DIR)/$$mode.log 2>&1 || \
 				(echo "  Decoding $$mode FAILED (check $(TEST_OUTPUT_DIR)/$$mode.log)" && exit 1); \
