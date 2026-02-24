@@ -17,9 +17,9 @@
 - [x] Task: Write unit tests using synthetic WAV files containing valid VIS headers. adf4328
 - [x] Task: Conductor - User Manual Verification 'Phase 3: VIS Detection' (Protocol in workflow.md) adf4328
 
-## Phase 4: Martin M1 Decoder Implementation [checkpoint: ]
-- [ ] Task: Implement the Martin M1 scan-line sequence logic (Sync -> Gap -> Green -> Gap -> Blue -> Gap -> Red -> Gap).
-- [ ] Task: Implement pixel frequency-to-intensity mapping.
-- [ ] Task: Integrate with PPM writer to save the decoded frame.
-- [ ] Task: End-to-end test: Encode a test image, add silence, and decode it back to PPM.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Martin M1 Decoder' (Protocol in workflow.md)
+## Phase 4: Martin M1 Decoder Implementation [checkpoint: a79f485]
+- [x] Task: Implement the Martin M1 scan-line sequence logic (Sync -> Gap -> Green -> Gap -> Blue -> Gap -> Red -> Gap). a79f485
+- [x] Task: Implement pixel frequency-to-intensity mapping. a79f485
+- [x] Task: Integrate with PPM writer to save the decoded frame. a79f485
+- [x] Task: End-to-end test: Encode a test image, add silence, and decode it back to PPM. a79f485
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Martin M1 Decoder' (Protocol in workflow.md) a79f485
