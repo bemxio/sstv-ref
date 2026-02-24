@@ -13,6 +13,6 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: CLI Update and Mode Support' (Protocol in workflow.md)
 
 ## Phase 3: Validation and End-to-End Testing [checkpoint: ]
-- [ ] Task: Create a shell script to generate test WAVs for all Martin modes and verify with `sstv` decoder.
-- [ ] Task: Update project documentation (`README.md` or `docs/`) to reflect support for all Martin modes.
+- [x] Task: Create a shell script to generate test WAVs for all Martin modes and verify with `sstv` decoder.
+- [x] Task: Update project documentation (`README.md` or `docs/`) to reflect support for all Martin modes.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Validation and End-to-End Testing' (Protocol in workflow.md)
