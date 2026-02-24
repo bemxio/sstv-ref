@@ -13,7 +13,7 @@
 #include "vis.h"
 #include "color.h"
 
-#define SAMPLE_RATE 44100.0
+#define DEFAULT_SAMPLE_RATE 11025.0
 
 typedef enum {
     SYSTEM_MARTIN,
@@ -63,29 +63,39 @@ SSTVMode all_modes[] = {
 #define NUM_MODES (sizeof(all_modes) / sizeof(SSTVMode))
 
 void print_usage(const char *progname) {
-    fprintf(stderr, "Usage: %s [--mode name] input.ppm output.wav\n", progname);
+    fprintf(stderr, "Usage: %s [--mode name] [-s samplerate] input.ppm output.wav\n", progname);
     fprintf(stderr, "Supported modes:");
     for (size_t i = 0; i < NUM_MODES; i++) fprintf(stderr, " %s", all_modes[i].name);
     fprintf(stderr, "\n");
+    fprintf(stderr, "Supported sample rates: 8000, 11025, 16000, 22050, 32000, 44100, 48000\n");
+    fprintf(stderr, "Default sample rate: %d Hz\n", (int)DEFAULT_SAMPLE_RATE);
 }
 
-void encode_tone(float *buffer, double *current_time_ms, double duration_ms, float freq, float *phase) {
-    int start_sample = (int)round(*current_time_ms * SAMPLE_RATE / 1000.0);
+int is_standard_rate(int rate) {
+    int standard_rates[] = {8000, 11025, 16000, 22050, 32000, 44100, 48000};
+    for (size_t i = 0; i < sizeof(standard_rates) / sizeof(int); i++) {
+        if (rate == standard_rates[i]) return 1;
+    }
+    return 0;
+}
+
+void encode_tone(float *buffer, double *current_time_ms, double duration_ms, float freq, float sample_rate, float *phase) {
+    int start_sample = (int)round(*current_time_ms * sample_rate / 1000.0);
     *current_time_ms += duration_ms;
-    int end_sample = (int)round(*current_time_ms * SAMPLE_RATE / 1000.0);
-    generate_sine(&buffer[start_sample], end_sample - start_sample, freq, (float)SAMPLE_RATE, phase);
+    int end_sample = (int)round(*current_time_ms * sample_rate / 1000.0);
+    generate_sine(&buffer[start_sample], end_sample - start_sample, freq, sample_rate, phase);
 }
 
-void encode_component(float *buffer, double *current_time_ms, double duration_ms, int width, unsigned char *data, float *phase) {
+void encode_component(float *buffer, double *current_time_ms, double duration_ms, int width, unsigned char *data, float sample_rate, float *phase) {
     double pixel_duration_ms = duration_ms / width;
     for (int x = 0; x < width; x++) {
-        int start_sample = (int)round(*current_time_ms * SAMPLE_RATE / 1000.0);
+        int start_sample = (int)round(*current_time_ms * sample_rate / 1000.0);
         *current_time_ms += pixel_duration_ms;
-        int end_sample = (int)round(*current_time_ms * SAMPLE_RATE / 1000.0);
+        int end_sample = (int)round(*current_time_ms * sample_rate / 1000.0);
         
         float val = data[x] / 255.0f;
         float freq = 1500.0f + val * 800.0f;
-        generate_sine(&buffer[start_sample], end_sample - start_sample, freq, (float)SAMPLE_RATE, phase);
+        generate_sine(&buffer[start_sample], end_sample - start_sample, freq, sample_rate, phase);
     }
 }
 
@@ -93,6 +103,7 @@ int main(int argc, char **argv) {
     const char *input_file = NULL;
     const char *output_file = NULL;
     SSTVMode *mode = &all_modes[0]; // Default to M1
+    double sample_rate = DEFAULT_SAMPLE_RATE;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--mode") == 0) {
@@ -112,6 +123,19 @@ int main(int argc, char **argv) {
                 }
             } else {
                 fprintf(stderr, "Error: --mode requires an argument\n");
+                return 1;
+            }
+        } else if (strcmp(argv[i], "-s") == 0) {
+            if (i + 1 < argc) {
+                int rate = atoi(argv[++i]);
+                if (is_standard_rate(rate)) {
+                    sample_rate = (double)rate;
+                } else {
+                    fprintf(stderr, "Error: Invalid or non-standard sample rate %d\n", rate);
+                    return 1;
+                }
+            } else {
+                fprintf(stderr, "Error: -s requires an argument\n");
                 return 1;
             }
         } else if (input_file == NULL) {
@@ -167,7 +191,7 @@ int main(int argc, char **argv) {
     
     double vis_duration_ms = 910.0;
     double total_duration_ms = vis_duration_ms + (line_ms * num_transmitted_lines);
-    int total_samples = (int)ceil(total_duration_ms * SAMPLE_RATE / 1000.0) + 10000;
+    int total_samples = (int)ceil(total_duration_ms * sample_rate / 1000.0) + 10000;
 
     float *audio_buffer = (float *)calloc(total_samples, sizeof(float));
     if (!audio_buffer) {
@@ -180,8 +204,8 @@ int main(int argc, char **argv) {
     float phase = 0.0f;
     double current_time_ms = 0.0;
 
-    printf("Generating VIS header (Mode %d - %s)...\n", mode->vis_code, mode->name);
-    generate_vis_header(audio_buffer, mode->vis_code, (float)SAMPLE_RATE, &phase);
+    printf("Generating VIS header (Mode %d - %s) at %.0f Hz...\n", mode->vis_code, mode->name, sample_rate);
+    generate_vis_header(audio_buffer, mode->vis_code, (float)sample_rate, &phase);
     current_time_ms = 910.0;
 
     printf("Encoding %s SSTV signal...\n", mode->name);
@@ -191,114 +215,104 @@ int main(int argc, char **argv) {
 
     for (int y = 0; y < mode->height; y++) {
         if (mode->system == SYSTEM_MARTIN) {
-            encode_tone(audio_buffer, &current_time_ms, MARTIN_SYNC_MS, 1200.0f, &phase);
-            encode_tone(audio_buffer, &current_time_ms, MARTIN_GAP_MS, 1500.0f, &phase);
+            encode_tone(audio_buffer, &current_time_ms, MARTIN_SYNC_MS, 1200.0f, (float)sample_rate, &phase);
+            encode_tone(audio_buffer, &current_time_ms, MARTIN_GAP_MS, 1500.0f, (float)sample_rate, &phase);
             for(int x=0; x<mode->width; x++) y_buf[x] = image_data[(y*mode->width+x)*3+1];
-            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase); // G
-            encode_tone(audio_buffer, &current_time_ms, MARTIN_GAP_MS, 1500.0f, &phase);
+            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, (float)sample_rate, &phase); // G
+            encode_tone(audio_buffer, &current_time_ms, MARTIN_GAP_MS, 1500.0f, (float)sample_rate, &phase);
             for(int x=0; x<mode->width; x++) y_buf[x] = image_data[(y*mode->width+x)*3+2];
-            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase); // B
-            encode_tone(audio_buffer, &current_time_ms, MARTIN_GAP_MS, 1500.0f, &phase);
+            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, (float)sample_rate, &phase); // B
+            encode_tone(audio_buffer, &current_time_ms, MARTIN_GAP_MS, 1500.0f, (float)sample_rate, &phase);
             for(int x=0; x<mode->width; x++) y_buf[x] = image_data[(y*mode->width+x)*3+0];
-            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase); // R
-            encode_tone(audio_buffer, &current_time_ms, MARTIN_GAP_MS, 1500.0f, &phase);
+            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, (float)sample_rate, &phase); // R
+            encode_tone(audio_buffer, &current_time_ms, MARTIN_GAP_MS, 1500.0f, (float)sample_rate, &phase);
         } else if (mode->system == SYSTEM_SCOTTIE) {
-            encode_tone(audio_buffer, &current_time_ms, SCOTTIE_GAP_MS, 1500.0f, &phase);
+            encode_tone(audio_buffer, &current_time_ms, SCOTTIE_GAP_MS, 1500.0f, (float)sample_rate, &phase);
             for(int x=0; x<mode->width; x++) y_buf[x] = image_data[(y*mode->width+x)*3+1];
-            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase); // G
-            encode_tone(audio_buffer, &current_time_ms, SCOTTIE_GAP_MS, 1500.0f, &phase);
+            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, (float)sample_rate, &phase); // G
+            encode_tone(audio_buffer, &current_time_ms, SCOTTIE_GAP_MS, 1500.0f, (float)sample_rate, &phase);
             for(int x=0; x<mode->width; x++) y_buf[x] = image_data[(y*mode->width+x)*3+2];
-            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase); // B
-            encode_tone(audio_buffer, &current_time_ms, SCOTTIE_SYNC_MS, 1200.0f, &phase);
-            encode_tone(audio_buffer, &current_time_ms, SCOTTIE_GAP_MS, 1500.0f, &phase);
+            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, (float)sample_rate, &phase); // B
+            encode_tone(audio_buffer, &current_time_ms, SCOTTIE_SYNC_MS, 1200.0f, (float)sample_rate, &phase);
+            encode_tone(audio_buffer, &current_time_ms, SCOTTIE_GAP_MS, 1500.0f, (float)sample_rate, &phase);
             for(int x=0; x<mode->width; x++) y_buf[x] = image_data[(y*mode->width+x)*3+0];
-            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase); // R
+            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, (float)sample_rate, &phase); // R
         } else if (mode->system == SYSTEM_ROBOT) {
             if (strcmp(mode->name, "r12") == 0) {
-                encode_tone(audio_buffer, &current_time_ms, ROBOT_12_SYNC_MS, 1200.0f, &phase);
-                encode_tone(audio_buffer, &current_time_ms, ROBOT_12_PORCH_MS, 1500.0f, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_12_SYNC_MS, 1200.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_12_PORCH_MS, 1500.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
-                encode_component(audio_buffer, &current_time_ms, ROBOT_12_Y_MS, mode->width, y_buf, &phase);
+                encode_component(audio_buffer, &current_time_ms, ROBOT_12_Y_MS, mode->width, y_buf, (float)sample_rate, &phase);
                 if (y % 2 == 0) {
                     for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cr + ycrcb_data[y*mode->width+2*x+1].cr + ycrcb_data[(y+1)*mode->width+2*x].cr + ycrcb_data[(y+1)*mode->width+2*x+1].cr) / 4;
-                    encode_component(audio_buffer, &current_time_ms, ROBOT_12_C_MS, mode->width/2, c_buf, &phase);
+                    encode_component(audio_buffer, &current_time_ms, ROBOT_12_C_MS, mode->width/2, c_buf, (float)sample_rate, &phase);
                 } else {
                     for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cb + ycrcb_data[y*mode->width+2*x+1].cb + ycrcb_data[(y-1)*mode->width+2*x].cb + ycrcb_data[(y-1)*mode->width+2*x+1].cb) / 4;
-                    encode_component(audio_buffer, &current_time_ms, ROBOT_12_C_MS, mode->width/2, c_buf, &phase);
+                    encode_component(audio_buffer, &current_time_ms, ROBOT_12_C_MS, mode->width/2, c_buf, (float)sample_rate, &phase);
                 }
             } else if (strcmp(mode->name, "r36") == 0) {
-                encode_tone(audio_buffer, &current_time_ms, 9.0, 1200.0f, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 3.0, 1500.0f, &phase);
+                encode_tone(audio_buffer, &current_time_ms, 9.0, 1200.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, 3.0, 1500.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
-                encode_component(audio_buffer, &current_time_ms, 88.0, mode->width, y_buf, &phase);
+                encode_component(audio_buffer, &current_time_ms, 88.0, mode->width, y_buf, (float)sample_rate, &phase);
                 if (y % 2 == 0) {
-                    encode_tone(audio_buffer, &current_time_ms, 4.5, 1500.0f, &phase);
-                    encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, &phase);
+                    encode_tone(audio_buffer, &current_time_ms, 4.5, 1500.0f, (float)sample_rate, &phase);
+                    encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, (float)sample_rate, &phase);
                     for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cr + ycrcb_data[y*mode->width+2*x+1].cr + ycrcb_data[(y+1)*mode->width+2*x].cr + ycrcb_data[(y+1)*mode->width+2*x+1].cr) / 4;
-                    encode_component(audio_buffer, &current_time_ms, 44.0, mode->width/2, c_buf, &phase);
+                    encode_component(audio_buffer, &current_time_ms, 44.0, mode->width/2, c_buf, (float)sample_rate, &phase);
                 } else {
-                    encode_tone(audio_buffer, &current_time_ms, 4.5, 2300.0f, &phase);
-                    encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, &phase);
+                    encode_tone(audio_buffer, &current_time_ms, 4.5, 2300.0f, (float)sample_rate, &phase);
+                    encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, (float)sample_rate, &phase);
                     for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cb + ycrcb_data[y*mode->width+2*x+1].cb + ycrcb_data[(y-1)*mode->width+2*x].cb + ycrcb_data[(y-1)*mode->width+2*x+1].cb) / 4;
-                    encode_component(audio_buffer, &current_time_ms, 44.0, mode->width/2, c_buf, &phase);
+                    encode_component(audio_buffer, &current_time_ms, 44.0, mode->width/2, c_buf, (float)sample_rate, &phase);
                 }
             } else if (strcmp(mode->name, "r24") == 0) {
-                encode_tone(audio_buffer, &current_time_ms, ROBOT_24_SYNC_MS, 1200.0f, &phase);
-                encode_tone(audio_buffer, &current_time_ms, ROBOT_24_PORCH_MS, 1500.0f, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_24_SYNC_MS, 1200.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_24_PORCH_MS, 1500.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
-                encode_component(audio_buffer, &current_time_ms, ROBOT_24_Y_MS, mode->width, y_buf, &phase);
-                encode_tone(audio_buffer, &current_time_ms, ROBOT_24_SEP_MS, 1500.0f, &phase);
+                encode_component(audio_buffer, &current_time_ms, ROBOT_24_Y_MS, mode->width, y_buf, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, ROBOT_24_SEP_MS, 1500.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cr + ycrcb_data[y*mode->width+2*x+1].cr) / 2;
-                encode_component(audio_buffer, &current_time_ms, ROBOT_24_C_MS, mode->width/2, c_buf, &phase);
+                encode_component(audio_buffer, &current_time_ms, ROBOT_24_C_MS, mode->width/2, c_buf, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cb + ycrcb_data[y*mode->width+2*x+1].cb) / 2;
-                encode_component(audio_buffer, &current_time_ms, ROBOT_24_C_MS, mode->width/2, c_buf, &phase);
+                encode_component(audio_buffer, &current_time_ms, ROBOT_24_C_MS, mode->width/2, c_buf, (float)sample_rate, &phase);
             } else if (strcmp(mode->name, "r72") == 0) {
-                encode_tone(audio_buffer, &current_time_ms, 9.0, 1200.0f, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 3.0, 1500.0f, &phase);
+                encode_tone(audio_buffer, &current_time_ms, 9.0, 1200.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, 3.0, 1500.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
-                encode_component(audio_buffer, &current_time_ms, 138.0, mode->width, y_buf, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 4.5, 1500.0f, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, &phase);
+                encode_component(audio_buffer, &current_time_ms, 138.0, mode->width, y_buf, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, 4.5, 1500.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cr + ycrcb_data[y*mode->width+2*x+1].cr) / 2;
-                encode_component(audio_buffer, &current_time_ms, 69.0, mode->width/2, c_buf, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 4.5, 2300.0f, &phase);
-                encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, &phase);
+                encode_component(audio_buffer, &current_time_ms, 69.0, mode->width/2, c_buf, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, 4.5, 2300.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, 1.5, 1900.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width/2; x++) c_buf[x] = (ycrcb_data[y*mode->width+2*x].cb + ycrcb_data[y*mode->width+2*x+1].cb) / 2;
-                encode_component(audio_buffer, &current_time_ms, 69.0, mode->width/2, c_buf, &phase);
+                encode_component(audio_buffer, &current_time_ms, 69.0, mode->width/2, c_buf, (float)sample_rate, &phase);
             }
         } else if (mode->system == SYSTEM_ROBOT_BW) {
-            encode_tone(audio_buffer, &current_time_ms, mode->sync_ms, 1200.0f, &phase);
-            if (mode->porch_ms > 0) encode_tone(audio_buffer, &current_time_ms, mode->porch_ms, 1500.0f, &phase);
+            encode_tone(audio_buffer, &current_time_ms, mode->sync_ms, 1200.0f, (float)sample_rate, &phase);
+            if (mode->porch_ms > 0) encode_tone(audio_buffer, &current_time_ms, mode->porch_ms, 1500.0f, (float)sample_rate, &phase);
             for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
-            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase);
+            encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, (float)sample_rate, &phase);
         } else if (mode->system == SYSTEM_PD) {
-            // PD: Sync -> Gap -> Y1 -> Cr -> Cb -> Y2
-            // Processes 2 image lines at once.
             if (y % 2 == 0) {
-                encode_tone(audio_buffer, &current_time_ms, mode->sync_ms, 1200.0f, &phase);
-                encode_tone(audio_buffer, &current_time_ms, mode->porch_ms, 1500.0f, &phase);
-                
-                // Y1
+                encode_tone(audio_buffer, &current_time_ms, mode->sync_ms, 1200.0f, (float)sample_rate, &phase);
+                encode_tone(audio_buffer, &current_time_ms, mode->porch_ms, 1500.0f, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[y*mode->width+x].y;
-                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase);
-                
-                // Cr (averaged from y and y+1)
+                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width; x++) c_buf[x] = (ycrcb_data[y*mode->width+x].cr + ycrcb_data[(y+1)*mode->width+x].cr) / 2;
-                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, c_buf, &phase);
-                
-                // Cb (averaged from y and y+1)
+                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, c_buf, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width; x++) c_buf[x] = (ycrcb_data[y*mode->width+x].cb + ycrcb_data[(y+1)*mode->width+x].cb) / 2;
-                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, c_buf, &phase);
-                
-                // Y2
+                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, c_buf, (float)sample_rate, &phase);
                 for(int x=0; x<mode->width; x++) y_buf[x] = ycrcb_data[(y+1)*mode->width+x].y;
-                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, &phase);
+                encode_component(audio_buffer, &current_time_ms, mode->color_ms, mode->width, y_buf, (float)sample_rate, &phase);
             }
         }
     }
 
-    int actual_total_samples = (int)round(current_time_ms * SAMPLE_RATE / 1000.0);
-    if (write_wav(output_file, audio_buffer, actual_total_samples, (int)SAMPLE_RATE) != 0) {
+    int actual_total_samples = (int)round(current_time_ms * sample_rate / 1000.0);
+    if (write_wav(output_file, audio_buffer, actual_total_samples, (int)sample_rate) != 0) {
         fprintf(stderr, "Error: Could not write WAV file %s\n", output_file);
         free(audio_buffer);
         free(image_data);
