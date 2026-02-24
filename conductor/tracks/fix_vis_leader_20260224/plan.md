@@ -9,5 +9,5 @@
 ## Phase 2: Implementation and Verification [checkpoint: e669983]
 - [x] Task: Update src/vis.c with two 300ms leader pulses c1cbd6e
 - [x] Task: Run automated tests and verify fix 9c2cff3
-- [x] Task: Generate and inspect marked spectrogram
+- [x] Task: Generate and inspect marked spectrogram 0c760a7
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Implementation and Verification' (Protocol in workflow.md) e669983
