@@ -1,9 +1,9 @@
 # Implementation Plan - Martin M2, M3, and M4 Modes
 
 ## Phase 1: Refactoring and Constants [checkpoint: ]
-- [ ] Task: Create `src/martin_modes.h` and consolidate Martin M1 constants.
-- [ ] Task: Add timing constants for Martin M2, M3, and M4 to `src/martin_modes.h`.
-- [ ] Task: Update `tests/test_timings.c` to include assertions for M2, M3, and M4 constants.
+- [x] Task: Create `src/martin_modes.h` and consolidate Martin M1 constants.
+- [x] Task: Add timing constants for Martin M2, M3, and M4 to `src/martin_modes.h`.
+- [x] Task: Update `tests/test_timings.c` to include assertions for M2, M3, and M4 constants.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Refactoring and Constants' (Protocol in workflow.md)
 
 ## Phase 2: CLI Update and Mode Support [checkpoint: ]
