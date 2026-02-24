@@ -5,14 +5,14 @@
 - [x] Task: Implement Makefile for C project ad674e5
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Project Setup and Build System' (Protocol in workflow.md) df23165
 
-## Phase 2: Core SSTV Encoding Logic (Martin M1)
+## Phase 2: Core SSTV Encoding Logic (Martin M1) [checkpoint: 8dbab5d]
 - [x] Task: Write Tests for Martin M1 timing constants 8f832cd
 - [x] Task: Implement Martin M1 timing constants in C 8aebf91
 - [x] Task: Write Tests for Waveform generation (Sine wave) 23fa605
 - [x] Task: Implement Waveform generation b8038e0
 - [x] Task: Write Tests for PPM Image parsing 9011abf
 - [x] Task: Implement PPM Image parsing 7e7cdba
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Core SSTV Encoding Logic (Martin M1)' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Core SSTV Encoding Logic (Martin M1)' (Protocol in workflow.md) 8dbab5d
 
 ## Phase 3: Integration and Audio Export
 - [ ] Task: Write Tests for WAV file export
