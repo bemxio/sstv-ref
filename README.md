@@ -25,7 +25,7 @@ Encode an image:
 
 Decode a WAV file:
 ```bash
-./sstv_decode input.wav
+./sstv_decode input.wav output.ppm
 ```
 
 ### Command-line Options (Encoder)

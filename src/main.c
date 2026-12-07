@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -64,7 +65,7 @@ SSTVMode all_modes[] = {
 #define NUM_MODES (sizeof(all_modes) / sizeof(SSTVMode))
 
 void print_usage(const char *progname) {
-    fprintf(stderr, "Usage: %s [--mode name] [-s samplerate] input.ppm output.wav\n", progname);
+    fprintf(stderr, "Usage: %s [--mode name] [-s samplerate] [-q/--quiet] input.ppm output.wav\n", progname);
     fprintf(stderr, "Supported modes:");
     for (size_t i = 0; i < NUM_MODES; i++) fprintf(stderr, " %s", all_modes[i].name);
     fprintf(stderr, "\n");
@@ -97,6 +98,7 @@ int main(int argc, char **argv) {
     const char *output_file = NULL;
     SSTVMode *mode = &all_modes[0]; // Default to M1
     double sample_rate = DEFAULT_SAMPLE_RATE;
+    bool quiet = false;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--mode") == 0) {
@@ -131,6 +133,8 @@ int main(int argc, char **argv) {
                 fprintf(stderr, "Error: -s requires an argument\n");
                 return 1;
             }
+        } else if (strcmp(argv[i], "-q") == 0 || strcmp(argv[i], "--quiet") == 0) {
+            quiet = true;
         } else if (input_file == NULL) {
             input_file = argv[i];
         } else if (output_file == NULL) {
@@ -197,11 +201,11 @@ int main(int argc, char **argv) {
     float phase = 0.0f;
     double current_time_ms = 0.0;
 
-    fprintf(stderr, "Generating VIS header (Mode %d - %s) at %.0f Hz...\n", mode->vis_code, mode->name, sample_rate);
+    if (!quiet) fprintf(stderr, "Generating VIS header (Mode %d - %s) at %.0f Hz...\n", mode->vis_code, mode->name, sample_rate);
     generate_vis_header(audio_buffer, mode->vis_code, (float)sample_rate, &phase);
     current_time_ms = 910.0;
 
-    fprintf(stderr, "Encoding %s SSTV signal...\n", mode->name);
+    if (!quiet) fprintf(stderr, "Encoding %s SSTV signal...\n", mode->name);
 
     unsigned char *y_buf = (unsigned char *)malloc(mode->width);
     unsigned char *c_buf = (unsigned char *)malloc(mode->width);
@@ -315,7 +319,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    fprintf(stderr, "Successfully encoded %s to %s\n", input_file, output_file);
+    if (!quiet) fprintf(stderr, "Successfully encoded %s to %s\n", input_file, output_file);
 
     free(audio_buffer);
     free(image_data);
