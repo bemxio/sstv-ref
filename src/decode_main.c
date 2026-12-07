@@ -11,16 +11,18 @@
 #include "pd_modes.h"
 
 void print_usage(const char *progname) {
-    fprintf(stderr, "Usage: %s input.wav\n", progname);
+    fprintf(stderr, "Usage: %s input.wav output.ppm\n", progname);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2) {
+    if (argc < 3) {
         print_usage(argv[0]);
         return 1;
     }
 
     const char *input_file = argv[1];
+    const char *output_file = argv[2];
+
     float *samples = NULL;
     int num_samples = 0;
     int sample_rate = 0;
@@ -192,10 +194,8 @@ int main(int argc, char **argv) {
     }
 
     if (res == 0) {
-        char out_name[256];
-        snprintf(out_name, sizeof(out_name), "%s.ppm", mode_short);
-        printf("Writing decoded image to %s\n", out_name);
-        write_ppm(out_name, width, height, image);
+        printf("Writing decoded image to %s\n", output_file);
+        write_ppm(output_file, width, height, image);
     } else {
         fprintf(stderr, "Error: Decoding failed.\n");
     }
