@@ -27,13 +27,13 @@ int main(int argc, char **argv) {
     int num_samples = 0;
     int sample_rate = 0;
 
-    printf("Reading WAV file: %s\n", input_file);
+    fprintf(stderr, "Reading WAV file: %s\n", input_file);
     if (read_wav(input_file, &samples, &num_samples, &sample_rate) != 0) {
         fprintf(stderr, "Error: Could not read WAV file %s\n", input_file);
         return 1;
     }
 
-    printf("Loaded %d samples at %d Hz.\n", num_samples, sample_rate);
+    fprintf(stderr, "Loaded %d samples at %d Hz.\n", num_samples, sample_rate);
 
     VISResult vis = find_vis_header(samples, num_samples, (float)sample_rate);
     if (!vis.found) {
@@ -42,7 +42,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    printf("Detected Mode ID: %d\n", vis.mode_id);
+    fprintf(stderr, "Detected Mode ID: %d\n", vis.mode_id);
 
     int width = 0, height = 0;
     double color_ms = 0;
@@ -167,7 +167,7 @@ int main(int argc, char **argv) {
             return 1;
     }
 
-    printf("Decoding %s...\n", mode_name);
+    fprintf(stderr, "Decoding %s...\n", mode_name);
     unsigned char *image = (unsigned char *)malloc(width * height * 3);
     if (!image) {
         fprintf(stderr, "Error: Could not allocate image buffer.\n");
@@ -194,7 +194,7 @@ int main(int argc, char **argv) {
     }
 
     if (res == 0) {
-        printf("Writing decoded image to %s\n", output_file);
+        fprintf(stderr, "Writing decoded image to %s\n", output_file);
         write_ppm(output_file, width, height, image);
     } else {
         fprintf(stderr, "Error: Decoding failed.\n");

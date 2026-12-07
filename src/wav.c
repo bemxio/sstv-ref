@@ -23,7 +23,13 @@ typedef struct {
 #pragma pack(pop)
 
 int write_wav(const char *filename, float *samples, int num_samples, int sample_rate) {
-    FILE *fp = fopen(filename, "wb");
+    FILE *fp;
+
+    if (strcmp(filename, "-") == 0)
+        fp = stdout;
+    else
+        fp = fopen(filename, "wb");
+
     if (!fp) return 1;
 
     WavHeader header;
@@ -51,29 +57,36 @@ int write_wav(const char *filename, float *samples, int num_samples, int sample_
         fwrite(&pcm, sizeof(int16_t), 1, fp);
     }
 
-    fclose(fp);
+    fflush(fp);
+    if (fp != stdout) fclose(fp);
     return 0;
 }
 
 int read_wav(const char *filename, float **samples, int *num_samples, int *sample_rate) {
-    FILE *fp = fopen(filename, "rb");
+    FILE *fp;
+
+    if (strcmp(filename, "-") == 0)
+        fp = stdin;
+    else
+        fp = fopen(filename, "rb");
+
     if (!fp) return 1;
 
     WavHeader header;
     if (fread(&header, sizeof(WavHeader), 1, fp) != 1) {
-        fclose(fp);
+        if (fp != stdin) fclose(fp);
         return 1;
     }
 
     if (memcmp(header.chunk_id, "RIFF", 4) != 0 || memcmp(header.format, "WAVE", 4) != 0) {
-        fclose(fp);
+        if (fp != stdin) fclose(fp);
         return 1;
     }
 
     if (header.audio_format != 1 || header.bits_per_sample != 16) {
         // Only supporting 16-bit PCM for now
         fprintf(stderr, "Error: Only 16-bit PCM WAV files are supported.\n");
-        fclose(fp);
+        if (fp != stdin) fclose(fp);
         return 1;
     }
 
@@ -94,6 +107,6 @@ int read_wav(const char *filename, float **samples, int *num_samples, int *sampl
     }
 
     free(pcm_buf);
-    fclose(fp);
+    if (fp != stdin) fclose(fp);
     return 0;
 }

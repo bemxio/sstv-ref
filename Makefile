@@ -132,8 +132,7 @@ test-decode: $(TARGET_ENCODE) $(TARGET_DECODE)
 		esac; \
 		echo "Testing decoder for mode: $$mode"; \
 		./$(TARGET_ENCODE) --mode $$mode inputs/$$img $(TEST_OUTPUT_DIR)/$$mode.wav; \
-		./$(TARGET_DECODE) $(TEST_OUTPUT_DIR)/$$mode.wav; \
-		mv $${mode}.ppm $(TEST_OUTPUT_DIR)/$${mode}_decoded.ppm; \
+		./$(TARGET_DECODE) $(TEST_OUTPUT_DIR)/$$mode.wav $(TEST_OUTPUT_DIR)/$${mode}_decoded.ppm; \
 		ls -l $(TEST_OUTPUT_DIR)/$${mode}_decoded.ppm; \
 	done
 

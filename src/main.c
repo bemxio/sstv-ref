@@ -197,11 +197,11 @@ int main(int argc, char **argv) {
     float phase = 0.0f;
     double current_time_ms = 0.0;
 
-    printf("Generating VIS header (Mode %d - %s) at %.0f Hz...\n", mode->vis_code, mode->name, sample_rate);
+    fprintf(stderr, "Generating VIS header (Mode %d - %s) at %.0f Hz...\n", mode->vis_code, mode->name, sample_rate);
     generate_vis_header(audio_buffer, mode->vis_code, (float)sample_rate, &phase);
     current_time_ms = 910.0;
 
-    printf("Encoding %s SSTV signal...\n", mode->name);
+    fprintf(stderr, "Encoding %s SSTV signal...\n", mode->name);
 
     unsigned char *y_buf = (unsigned char *)malloc(mode->width);
     unsigned char *c_buf = (unsigned char *)malloc(mode->width);
@@ -315,7 +315,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    printf("Successfully encoded %s to %s\n", input_file, output_file);
+    fprintf(stderr, "Successfully encoded %s to %s\n", input_file, output_file);
 
     free(audio_buffer);
     free(image_data);
